@@ -208,7 +208,7 @@ fn windows_smoke_list_capture_targets_and_detect_ffmpeg() {
         Err(e) => panic!("list_capture_targets failed: {e}"),
     };
 
-    println!("=== Silq Phase 2 Windows Capture Smoke Report ===");
+    println!("=== Silq Windows Capture Smoke Report ===");
     println!("FFmpeg available : {}", targets.ffmpeg_available);
     println!("FFmpeg binary    : {:?}", targets.ffmpeg_path);
     println!("Detected encoder : {}", targets.detected_encoder);

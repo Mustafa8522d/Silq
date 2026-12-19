@@ -572,7 +572,7 @@ fn generate_phase3_visual_qa_pngs_and_benchmark_gpu() {
 
     assert!(qa_01.is_file() && qa_02.is_file() && qa_03.is_file());
 
-    println!("=== Silq Phase 3 GPU Compositor Verification Report ===");
+    println!("=== Silq GPU Compositor Verification Report ===");
     println!(
         "Active wgpu adapter     : {} ({})",
         comp_hd.adapter_name(),

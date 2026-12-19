@@ -214,7 +214,7 @@ fn cf_hdrop_payload_strips_verbatim_prefix_and_encodes_valid_dropfiles() {
 #[test]
 fn e2e_export_pipeline_mp4_gif_and_webp_with_trimmed_audio_and_ffprobe() {
     let status = check_ffmpeg_status();
-    println!("=== Silq Phase 4 FFmpeg Status ===");
+    println!("=== Silq FFmpeg Status ===");
     println!("Available  : {}", status.available);
     println!("Binary     : {:?}", status.ffmpeg_path);
     println!("FFprobe    : {:?}", status.ffprobe_path);
@@ -312,7 +312,7 @@ fn e2e_export_pipeline_mp4_gif_and_webp_with_trimmed_audio_and_ffprobe() {
     };
 
     let mut project = ProjectSettings {
-        name: "Phase 4 E2E Demo".to_string(),
+        name: "E2E Export Demo".to_string(),
         aspect_ratio: AspectRatio::Ratio16x9,
         background: BackgroundStyle::preset("obsidian_mist"),
         trim: TrimRange {
@@ -454,7 +454,7 @@ fn e2e_export_pipeline_mp4_gif_and_webp_with_trimmed_audio_and_ffprobe() {
     assert_eq!(&webp_bytes[0..4], b"RIFF");
     assert_eq!(&webp_bytes[8..12], b"WEBP");
 
-    println!("=== Silq Phase 4 E2E Export Verification Report ===");
+    println!("=== Silq E2E Export Verification Report ===");
     println!(
         "MP4 60fps  : {}x{} @ {}fps | {:.2}s (probed {:.2}s, h264+aac) | {} bytes | {:.2}s elapsed | {}",
         mp4_res.width,

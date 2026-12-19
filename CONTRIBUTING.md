@@ -23,6 +23,7 @@ Run all checks locally and keep zero compiler warnings:
 ```powershell
 npx tsc --noEmit
 npm run build
+$env:RUSTFLAGS = "-D warnings"
 cargo check --manifest-path src-tauri/Cargo.toml
 cargo test --manifest-path src-tauri/Cargo.toml
 ```
@@ -41,3 +42,4 @@ cargo test --manifest-path src-tauri/Cargo.toml
 
 - Keep PRs focused on a single bug fix or feature.
 - Add or update Rust unit tests when changing capture, motion physics, rendering, or export code.
+- State the authorship category in the PR description (**Human-authored**, **Hybrid**, or **Autonomous agent-authored**) along with what you verified directly on Windows. The submitting human is responsible for reviewing every changed line.

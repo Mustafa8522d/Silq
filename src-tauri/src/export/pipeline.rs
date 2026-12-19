@@ -122,7 +122,7 @@ where
         )));
     }
 
-    // Build non-destructive timeline speed map (handles dead-air speed-ups seamlessly)
+    // Build non-destructive timeline speed map (including dead-air speed-ups)
     let time_map = TimelineTimeMap::new(trim_start, trim_end, &project.speed_segments);
     let duration_sec = time_map.output_duration_sec().max(0.05);
 
