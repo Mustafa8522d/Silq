@@ -9,10 +9,14 @@
 [![Windows 10/11](https://img.shields.io/badge/windows-10%20%2F%2011%20x64-blue?style=flat)](#install)
 [![License: MIT](https://img.shields.io/badge/license-MIT-lightgrey?style=flat)](LICENSE)
 
-![Silq studio editor showing spring auto-zoom segments, keystroke HUD, click ripple, and motion inspector](docs/media/studio-editor.png)
+![Silq demo showing spring auto-zoom and vector cursor on Windows, exported with Silq's GitHub GIF preset](docs/media/silq-demo.gif)
+
+Recorded on Windows and exported directly with Silq's GitHub GIF preset (5.9 MB, 15s).
 
 <details>
-<summary>Capture bar and export dialog</summary>
+<summary>Studio screenshots (editor, capture bar, export dialog)</summary>
+
+![Silq studio editor showing spring auto-zoom segments, keystroke HUD, click ripple, and motion inspector](docs/media/studio-editor.png)
 
 <p align="center">
   <img src="docs/media/capture-bar.png" width="49%" alt="Silq capture bar with multi-monitor DPI readout, audio toggles, and Ctrl+Shift+R record button" />

@@ -4,7 +4,7 @@ All notable changes to Silq are documented here.
 
 ## Unreleased
 
-- Replaced broken README demo links with real application screenshots (`docs/media/studio-editor.png`, `capture-bar.png`, `export-modal.png`) and restructured `README.md` with first-screen download links, workflow steps, and limitations.
+- Replaced broken README demo links with a real Silq-exported demo GIF (`docs/media/silq-demo.gif`) and application screenshots (`studio-editor.png`, `capture-bar.png`, `export-modal.png`), and restructured `README.md` with first-screen download links, workflow steps, and limitations.
 - Added `SECURITY.md`, `AGENTS.md`, `CHANGELOG.md`, and `.github/pull_request_template.md`, and expanded `CONTRIBUTING.md` with zero-warning and authorship expectations.
 - Cleaned internal phase labels from Rust test report output.
 
