@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="docs/media/hero-banner.svg" alt="Silq — Native Windows screen recorder and motion studio" width="100%" />
+<img src="docs/media/silq-icon.svg" alt="Silq" width="96" height="96" />
 
 <h1>Silq</h1>
 
