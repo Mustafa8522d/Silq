@@ -1,76 +1,67 @@
-<div align="center">
-
 # Silq
 
-**Native open-source Screen Studio alternative for Windows — Rust, wgpu, analytical spring auto-zoom, and 60fps GPU export.**
+**Native open-source screen recorder and motion studio for Windows: Rust, wgpu, spring auto-zoom, and 60fps GPU export.**
 
-[![Windows 10/11](https://img.shields.io/badge/Windows-10%20%2F%2011-0A1631?style=flat-square&labelColor=050B18&color=1B3A73)](https://github.com/Mustafa8522d/silq/releases/latest)
-[![Rust + Tauri v2](https://img.shields.io/badge/Stack-Rust%20%2B%20Tauri%20v2-0A1631?style=flat-square&labelColor=050B18&color=1B3A73)](#under-the-hood)
-[![License: MIT](https://img.shields.io/badge/License-MIT-0A1631?style=flat-square&labelColor=050B18&color=1B3A73)](LICENSE)
-[![Latest Release](https://img.shields.io/github/v/release/Mustafa8522d/silq?style=flat-square&label=Download&labelColor=050B18&color=244B91)](https://github.com/Mustafa8522d/silq/releases/latest)
+[Download for Windows](https://github.com/Mustafa8522d/Silq/releases/latest) · [Build from source](#build-from-source) · [Changelog](CHANGELOG.md) · [Security](SECURITY.md)
 
-</div>
+[![Release](https://img.shields.io/github/v/release/Mustafa8522d/Silq?style=flat)](https://github.com/Mustafa8522d/Silq/releases/latest)
+[![CI](https://img.shields.io/github/actions/workflow/status/Mustafa8522d/Silq/ci.yml?style=flat&label=ci)](https://github.com/Mustafa8522d/Silq/actions/workflows/ci.yml)
+[![Windows 10/11](https://img.shields.io/badge/windows-10%20%2F%2011%20x64-blue?style=flat)](#install)
+[![License: MIT](https://img.shields.io/badge/license-MIT-lightgrey?style=flat)](LICENSE)
 
-<!--
-  Demo media slot:
-  1. Stitch a raw capture and its Silq export with:
-     .\scripts\make-before-after.ps1 -RawPath raw.mp4 -SilqPath export.mp4 -OutDir docs\media
-  2. Drag docs/media/silq-before-after.mp4 into any GitHub issue/PR comment to get a native
-     autoplay user-attachments URL and paste it below, or commit docs/media/silq-before-after.gif.
--->
+![Silq studio editor showing spring auto-zoom segments, keystroke HUD, click ripple, and motion inspector](docs/media/studio-editor.png)
 
-<div align="center">
-  <a href="docs/media/silq-before-after.mp4">
-    <img src="docs/media/silq-before-after.gif" alt="Silq Before vs After — raw Windows capture on left, Silq auto-zoom, motion blur, and vector cursor on right" width="100%" />
-  </a>
-  <br />
-  <sub>Left: raw Windows capture &nbsp;·&nbsp; Right: Silq auto-zoom, spring camera, velocity motion blur, and vector cursor</sub>
-</div>
+<details>
+<summary>Capture bar and export dialog</summary>
 
----
+<p align="center">
+  <img src="docs/media/capture-bar.png" width="49%" alt="Silq capture bar with multi-monitor DPI readout, audio toggles, and Ctrl+Shift+R record button" />
+  <img src="docs/media/export-modal.png" width="49%" alt="Silq export dialog with NVENC indicator, MP4, GitHub GIF, and WebP presets" />
+</p>
 
-## Why Silq?
+</details>
 
-| | Silq | Typical Electron / Paid Recorders |
-| --- | --- | --- |
-| **Binary Size** | **16.0 MB** standalone `silq.exe` (Rust + Tauri v2) | 150–300 MB bundled Chromium runtime |
-| **Rendering Engine** | Unified `wgpu` WGSL + WebGL2 60fps zero-IPC preview, auto NVENC / AMF / QSV | CPU canvas or separate preview/export renderers |
-| **Motion & Smoothness** | 240 Hz analytical closed-form springs, 200 ms look-ahead auto-zoom, 1-Euro + Catmull-Rom vector cursor, directional + radial velocity motion blur | Keyframed linear/ease curves or raw OS cursor baked into video |
-| **Audio & Polish** | Sample-accurate 48 kHz Rust PCM click Foley, optional air zoom whoosh, WASAPI system + microphone sync | External editor required for click Foley or audio sync |
-| **Dev-First Export** | Guaranteed `< 10 MB` GitHub README GIF, 60fps MP4 (up to 4K), Animated WebP, native Windows `CF_HDROP` Copy-to-Clipboard | Manual FFmpeg re-encoding for GitHub size caps |
-| **Privacy & License** | 100% local, zero watermarks, zero telemetry, **MIT** | Paid subscription, cloud account, or watermarked free tier |
+## How it works
 
----
+1. **Record clean frames.** Pick a display, window, or physical-pixel region and press `Ctrl+Shift+R`. Silq captures via Windows Graphics Capture while hiding its own recording HUD and `3 · 2 · 1` countdown from the video stream.
+2. **Generate motion from real input.** Low-level mouse and shortcut hooks record clicks, drags, pauses, and modifier chords (never raw typed text or passwords) to place analytical spring auto-zoom segments and keystroke HUD callouts.
+3. **Edit with 60fps GPU preview.** Trim pauses, adjust zoom depth, spring curve (`Snappy`, `Silky`, `Bouncy`), motion blur, backdrop, cursor scale, and click Foley in a WebGL2 preview that matches the offline `wgpu` shader.
+4. **Export locally or paste immediately.** Export 60fps MP4 (up to 4K via NVENC, AMF, or QSV), `< 10 MB` GitHub README GIFs, or Animated WebP, and copy the resulting file straight to the Windows clipboard (`CF_HDROP`) for `Ctrl+V` paste into Discord, Slack, Chrome, X, or GitHub.
 
-## Under the Hood
+## What is included
 
-- **WGC VFR to 60fps CFR Pacer:** Windows Graphics Capture (`Direct3D11CaptureFramePool::CreateFreeThreaded`) is event-driven and stops emitting frames on static screens. Silq latches a shared monotonic origin `t0` on the very first real WGC frame and runs a deterministic 60fps Constant Frame Rate pacer into FFmpeg, keeping `raw.mp4` bit-accurate with `events.json` across long static pauses.
-- **Exact `DWMWA_EXTENDED_FRAME_BOUNDS` DPI Parity:** Both the WGC capture thread and the lock-free `WH_MOUSE_LL` / `WH_KEYBOARD_LL` hook thread lock `DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2`. Window bounds exclude invisible 7 px DWM shadows and region crops map in physical virtual-desktop pixels so clicks, ripples, and zoom pivots stay pixel-accurate across 100%–200% DPI and multi-monitor layouts.
-- **Invisible Recording Chrome (`WDA_EXCLUDEFROMCAPTURE`):** The floating recording HUD, multi-monitor region selector, and click-through `3 · 2 · 1` countdown overlay apply `SetWindowDisplayAffinity(WDA_EXCLUDEFROMCAPTURE)`, staying visible to the presenter while remaining completely invisible to screen capture.
-- **1:1 `WGSL` and `WebGL2 std140` Shader Parity:** The 60fps live preview (`composite.frag.glsl`) and offline headless `wgpu` exporter (`composite.wgsl`) share an identical 256-byte `CompositorUniforms` layout — exact `video_uv -> scene_uv -> screen_uv` camera math, dual-layer analytic SDF shadows, IGN gradient dithering, 4×4 supersampled vector cursors, and an 11-tap directional + radial motion blur gated at `< 0.75 px` so static text stays sharp.
-- **Windows `CF_HDROP` Clipboard Normalization:** Exported files are canonicalized and stripped of Rust's verbatim `\\?\` prefix before constructing UTF-16LE `DROPFILES` clipboard payloads, allowing direct `Ctrl+V` file paste into Discord, Slack, Chrome, X, and GitHub without broken path rejections.
+| Area | Details |
+| :--- | :--- |
+| **Binary size** | `16.0 MB` standalone `silq.exe` (Rust + Tauri v2, thin LTO, stripped); `5.9 MB` portable ZIP, `4.3 MB` NSIS `.exe`, `6.0 MB` `.msi`. |
+| **Rendering** | Unified `wgpu` WGSL (`composite.wgsl`) offline exporter and WebGL2 (`composite.frag.glsl`) 60fps preview sharing one 256-byte uniform layout, with automatic NVENC / AMF / QSV detection. |
+| **Motion** | 240 Hz analytical closed-form springs, 200 ms look-ahead auto-zoom, 1-Euro + Catmull-Rom vector cursor, and 11-tap directional + radial velocity motion blur gated below `0.75 px` so static text stays sharp. |
+| **Audio** | 48 kHz Rust PCM click Foley (`Tactile`, `Sharp`, `Deep`, or custom WAV), optional zoom whoosh, and WASAPI system + microphone recording sync. |
+| **Export** | 60fps MP4 (Source, 1080p, 4K), adaptive two-pass `< 10 MB` GitHub README GIF, Animated WebP, and Windows `CF_HDROP` file clipboard copy. |
+| **Privacy** | 100% local processing, zero watermarks, zero telemetry, MIT license. See [SECURITY.md](SECURITY.md). |
 
----
+## Install
 
-## Quick Start
+Requires **Windows 10 (2004+) or Windows 11 (x64)**.
 
-### Download (Windows 10 / 11 x64)
+### Prebuilt binaries (recommended)
 
-1. Grab the installer (`.exe` / `.msi`) or portable `.zip` from the [Latest Release](https://github.com/Mustafa8522d/silq/releases/latest).
-2. Launch `Silq`. If FFmpeg is not already installed on your system, click **Install FFmpeg Automatically** once inside Silq (installs privately to `%LOCALAPPDATA%\Silq\bin`).
+1. Download the NSIS installer (`.exe`), MSI installer (`.msi`), or portable `.zip` (plus `SHA256SUMS.txt`) from the [Latest Release](https://github.com/Mustafa8522d/Silq/releases/latest).
+2. Launch `Silq`. If FFmpeg is not on `PATH`, click **Install FFmpeg Automatically** inside the app (downloads into `%LOCALAPPDATA%\Silq\bin`) or install it yourself with `winget install Gyan.FFmpeg`.
 
-### Build from Source
+### Build from source
 
-Requires **Windows 10 (2004+) / 11**, **Rust (stable)**, **Node.js 20+**, and **FFmpeg** (`winget install Gyan.FFmpeg`).
+Requires **Windows 10 (2004+) / 11**, **Rust (stable, `x86_64-pc-windows-msvc`)**, **Node.js 20+**, and **FFmpeg** on `PATH`.
 
 ```powershell
-git clone https://github.com/Mustafa8522d/silq.git
-cd silq
+git clone https://github.com/Mustafa8522d/Silq.git
+cd Silq
 npm install
 
-# Run typecheck, frontend build, and Rust tests
+# Typecheck, frontend build, zero-warning Rust check, and Rust tests (39 tests)
 npx tsc --noEmit
 npm run build
+$env:RUSTFLAGS = "-D warnings"
+cargo check --manifest-path src-tauri/Cargo.toml
 cargo test --manifest-path src-tauri/Cargo.toml
 
 # Development mode (hot-reload UI + Rust backend)
@@ -80,24 +71,39 @@ npm run tauri dev
 npm run tauri build -- --no-bundle
 ```
 
----
+## Architecture
 
-## Keyboard Shortcuts
+- **WGC VFR to 60fps CFR pacer:** Windows Graphics Capture (`Direct3D11CaptureFramePool::CreateFreeThreaded`) stops emitting frames on static screens. Silq latches a shared monotonic origin `t0` on the first real WGC frame and paces a 60fps constant-frame-rate stream into FFmpeg, keeping `raw.mp4` aligned with `events.json` across long static pauses.
+- **Per-monitor DPI parity (`DWMWA_EXTENDED_FRAME_BOUNDS`):** Both the capture thread and the lock-free `WH_MOUSE_LL` / `WH_KEYBOARD_LL` hook thread run under `DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2`. Window bounds exclude invisible 7 px DWM shadows and region crops map in physical virtual-desktop pixels across 100% to 200% DPI and multi-monitor layouts.
+- **Capture-excluded UI (`WDA_EXCLUDEFROMCAPTURE`):** The floating recording HUD, region selector, and click-through `3 · 2 · 1` countdown apply `SetWindowDisplayAffinity(WDA_EXCLUDEFROMCAPTURE)` so they stay visible to you and invisible in the recording.
+- **WGSL and WebGL2 `std140` parity:** `src-tauri/src/render/shaders/composite.wgsl` and `src/webgl/composite.frag.glsl` share an identical 256-byte `CompositorUniforms` layout (`video_uv -> scene_uv -> screen_uv` camera math, dual-layer analytic SDF shadows, IGN gradient dithering, 4x4 supersampled vector cursors, and gated velocity motion blur).
+- **Windows `CF_HDROP` clipboard normalization:** Exported paths are canonicalized and stripped of Rust's verbatim `\\?\` prefix before building UTF-16LE `DROPFILES` clipboard payloads so `Ctrl+V` file paste works in Discord, Slack, Chrome, X, and GitHub.
+
+## Keyboard shortcuts
 
 | Shortcut | Action |
-| --- | --- |
+| :--- | :--- |
 | `Ctrl+Shift+R` | Global start / stop recording from anywhere on Windows |
 | `Esc` | Abort pre-recording countdown or region selection |
 | `Space` | Play / pause studio preview |
 | `←` / `→` (`Shift`) | Step `0.1s` (or `1` frame with `Shift`) |
 | `I` / `O` | Set trim In / Out at playhead |
 | `Hold Tab` | Compare raw capture vs. Silq composite |
-| `D` | Toggle zoom & cursor alignment diagnostic overlay |
+| `D` | Toggle zoom and cursor alignment diagnostic overlay |
 | `Delete` / `Backspace` | Delete selected zoom segment |
 | `Ctrl+E` | Open export dialog |
 
----
+## Limitations
+
+- **Windows x64 only:** Capture, DPI scaling, audio loopback, and `WDA_EXCLUDEFROMCAPTURE` rely on Win32 / WinRT APIs (Windows 10 2004+ and Windows 11). macOS and Linux are not supported.
+- **Unsigned binaries:** Prebuilt installers and `silq.exe` are not code-signed yet, so Windows SmartScreen may warn on first launch. Verify downloads against `SHA256SUMS.txt` or build from source.
+- **FFmpeg dependency:** Recording and export require `ffmpeg` and `ffprobe` (either on `PATH` or installed via Silq's built-in setup).
+- **Before/After demo helper:** To stitch a raw recording and its Silq export into a side-by-side MP4 and `< 9.5 MB` GIF, run `.\scripts\make-before-after.ps1 -RawPath raw.mp4 -SilqPath export.mp4 -OutDir docs\media`.
+
+## Development
+
+CI (`.github/workflows/ci.yml`) runs TypeScript typechecking, production Vite build, `cargo check` with `-D warnings`, and the 39 Rust unit and end-to-end tests on `windows-latest`. See [CONTRIBUTING.md](CONTRIBUTING.md) for architecture invariants and PR expectations.
 
 ## License
 
-[MIT](LICENSE) — Copyright (c) 2026 Mustafa Hany
+MIT. See [LICENSE](LICENSE).
