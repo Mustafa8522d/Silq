@@ -78,12 +78,16 @@ jobs:
 
           $portableZip = Join-Path $outDir "silq-$tag-windows-x64-portable.zip"
           Compress-Archive -Path "$stageDir\*" -DestinationPath $portableZip -CompressionLevel Optimal
+          Copy-Item $portableZip -Destination (Join-Path $outDir "Silq-Portable-x64.zip")
 
           # Collect NSIS (.exe) and MSI (.msi) installers produced by `tauri build`
           $bundleRoot = "src-tauri\target\release\bundle"
           if (Test-Path $bundleRoot) {
             Get-ChildItem -Path $bundleRoot -Recurse -File -Include *.exe,*.msi | ForEach-Object {
               Copy-Item $_.FullName -Destination (Join-Path $outDir $_.Name)
+              if ($_.Extension -eq ".exe") {
+                Copy-Item $_.FullName -Destination (Join-Path $outDir "Silq-Setup-x64.exe")
+              }
             }
           }
 

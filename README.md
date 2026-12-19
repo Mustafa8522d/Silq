@@ -1,13 +1,34 @@
-# Silq
+<div align="center">
 
-**Native open-source screen recorder and motion studio for Windows: Rust, wgpu, spring auto-zoom, and 60fps GPU export.**
+<img src="docs/media/hero-banner.svg" alt="Silq — Native Windows screen recorder and motion studio" width="100%" />
 
-[Download for Windows](https://github.com/Mustafa8522d/Silq/releases/latest) · [Build from source](#build-from-source) · [Changelog](CHANGELOG.md) · [Security](SECURITY.md)
+<h1>Silq</h1>
 
-[![Release](https://img.shields.io/github/v/release/Mustafa8522d/Silq?style=flat)](https://github.com/Mustafa8522d/Silq/releases/latest)
-[![CI](https://img.shields.io/github/actions/workflow/status/Mustafa8522d/Silq/ci.yml?style=flat&label=ci)](https://github.com/Mustafa8522d/Silq/actions/workflows/ci.yml)
-[![Windows 10/11](https://img.shields.io/badge/windows-10%20%2F%2011%20x64-blue?style=flat)](#install)
-[![License: MIT](https://img.shields.io/badge/license-MIT-lightgrey?style=flat)](LICENSE)
+<p>
+  <strong>A native Windows screen recorder and motion studio built with Rust and wgpu.</strong><br />
+  Record 60fps video, apply analytical spring auto-zoom, and export MP4, &lt;10 MB GitHub GIF, or WebP locally.
+</p>
+
+<p>
+  <a href="https://github.com/Mustafa8522d/Silq/releases/download/v0.1.0/Silq_0.1.0_x64-setup.exe">
+    <img src="docs/media/download-windows.svg" alt="Download for Windows (4.3 MB installer)" height="46" />
+  </a>
+</p>
+
+<p>
+  Free &amp; open source (MIT) &middot; Native Windows 10/11 x64 &middot; 4.3 MB installer<br />
+  <a href="https://github.com/Mustafa8522d/Silq/releases/download/v0.1.0/silq-v0.1.0-windows-x64-portable.zip">Portable ZIP (5.9 MB)</a>
+  &middot;
+  <a href="https://github.com/Mustafa8522d/Silq/releases/tag/v0.1.0">Release notes and checksums</a>
+  &middot;
+  <a href="#install">Setup guide</a>
+</p>
+
+</div>
+
+> **Setup is unsigned and triggers Windows SmartScreen on first launch.** Keep Windows protections enabled, verify the download against [`SHA256SUMS.txt`](https://github.com/Mustafa8522d/Silq/releases/download/v0.1.0/SHA256SUMS.txt), or [build from source](#build-from-source).
+
+---
 
 ![Silq demo showing spring auto-zoom and vector cursor on Windows, exported with Silq's GitHub GIF preset](docs/media/silq-demo.gif)
 
@@ -47,10 +68,18 @@ Recorded on Windows and exported directly with Silq's GitHub GIF preset (5.9 MB,
 
 Requires **Windows 10 (2004+) or Windows 11 (x64)**.
 
-### Prebuilt binaries (recommended)
+### Direct downloads (v0.1.0)
 
-1. Download the NSIS installer (`.exe`), MSI installer (`.msi`), or portable `.zip` (plus `SHA256SUMS.txt`) from the [Latest Release](https://github.com/Mustafa8522d/Silq/releases/latest).
-2. Launch `Silq`. If FFmpeg is not on `PATH`, click **Install FFmpeg Automatically** inside the app (downloads into `%LOCALAPPDATA%\Silq\bin`) or install it yourself with `winget install Gyan.FFmpeg`.
+| Package | Size | Direct download |
+| :--- | :--- | :--- |
+| **Windows Installer (NSIS `.exe`)** | `4.3 MB` | [`Silq_0.1.0_x64-setup.exe`](https://github.com/Mustafa8522d/Silq/releases/download/v0.1.0/Silq_0.1.0_x64-setup.exe) |
+| **Portable ZIP (no install)** | `5.9 MB` | [`silq-v0.1.0-windows-x64-portable.zip`](https://github.com/Mustafa8522d/Silq/releases/download/v0.1.0/silq-v0.1.0-windows-x64-portable.zip) |
+| **Windows Installer (`.msi`)** | `6.0 MB` | [`Silq_0.1.0_x64_en-US.msi`](https://github.com/Mustafa8522d/Silq/releases/download/v0.1.0/Silq_0.1.0_x64_en-US.msi) |
+| **SHA-256 Checksums** | `288 B` | [`SHA256SUMS.txt`](https://github.com/Mustafa8522d/Silq/releases/download/v0.1.0/SHA256SUMS.txt) |
+
+**First launch:**
+1. Run the installer (or unzip the portable archive and launch `silq.exe`).
+2. If FFmpeg is not already installed on your system, click **Install FFmpeg Automatically** inside Silq (downloads privately to `%LOCALAPPDATA%\Silq\bin`) or run `winget install Gyan.FFmpeg`.
 
 ### Build from source
 
@@ -106,7 +135,7 @@ npm run tauri build -- --no-bundle
 
 ## Development
 
-CI (`.github/workflows/ci.yml`) runs TypeScript typechecking, production Vite build, `cargo check` with `-D warnings`, and the 39 Rust unit and end-to-end tests on `windows-latest`. See [CONTRIBUTING.md](CONTRIBUTING.md) for architecture invariants and PR expectations.
+CI ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) runs TypeScript typechecking, production Vite build, `cargo check` with `-D warnings`, and the 39 Rust unit and end-to-end tests on `windows-latest`. See [CONTRIBUTING.md](CONTRIBUTING.md), [CHANGELOG.md](CHANGELOG.md), and [SECURITY.md](SECURITY.md).
 
 ## License
 
