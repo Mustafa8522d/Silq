@@ -1,0 +1,108 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  release-windows:
+    runs-on: windows-latest
+    env:
+      CI: "true"
+      CARGO_TERM_COLOR: always
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "npm"
+
+      - name: Setup Rust stable
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache Cargo dependencies
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: "src-tauri -> target"
+
+      - name: Install FFmpeg
+        shell: pwsh
+        run: |
+          if (-not (Get-Command ffmpeg -ErrorAction SilentlyContinue)) {
+            choco install ffmpeg --no-progress -y
+          }
+          $env:PATH = "C:\ProgramData\chocolatey\bin;$env:PATH"
+          ffmpeg -version
+
+      - name: Install frontend dependencies
+        run: npm ci
+
+      - name: Run frontend checks & build
+        run: |
+          npx tsc --noEmit
+          npm run build
+
+      - name: Run Rust test suite
+        run: cargo test --manifest-path src-tauri/Cargo.toml -- --nocapture
+
+      - name: Build Windows installers & release binary
+        run: npm run tauri build
+
+      - name: Package portable ZIP & SHA256SUMS.txt
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $tag = $env:GITHUB_REF_NAME
+          $outDir = Join-Path $PWD "release-artifacts"
+          $stageDir = Join-Path $PWD "portable-stage"
+
+          New-Item -ItemType Directory -Force -Path $outDir | Out-Null
+          New-Item -ItemType Directory -Force -Path $stageDir | Out-Null
+
+          $exePath = "src-tauri\target\release\silq.exe"
+          if (-not (Test-Path $exePath)) {
+            throw "Release binary missing at $exePath"
+          }
+
+          Copy-Item $exePath -Destination (Join-Path $stageDir "silq.exe")
+          Copy-Item "LICENSE" -Destination (Join-Path $stageDir "LICENSE")
+          Copy-Item "README.md" -Destination (Join-Path $stageDir "README.md")
+
+          $portableZip = Join-Path $outDir "silq-$tag-windows-x64-portable.zip"
+          Compress-Archive -Path "$stageDir\*" -DestinationPath $portableZip -CompressionLevel Optimal
+
+          # Collect NSIS (.exe) and MSI (.msi) installers produced by `tauri build`
+          $bundleRoot = "src-tauri\target\release\bundle"
+          if (Test-Path $bundleRoot) {
+            Get-ChildItem -Path $bundleRoot -Recurse -File -Include *.exe,*.msi | ForEach-Object {
+              Copy-Item $_.FullName -Destination (Join-Path $outDir $_.Name)
+            }
+          }
+
+          $checksumLines = Get-ChildItem -Path $outDir -File | Sort-Object Name | ForEach-Object {
+            $hash = (Get-FileHash -Path $_.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
+            "$hash  $($_.Name)"
+          }
+          $checksumPath = Join-Path $outDir "SHA256SUMS.txt"
+          Set-Content -Path $checksumPath -Value $checksumLines -Encoding ascii
+
+          Get-ChildItem -Path $outDir -File | Format-Table Name, Length -AutoSize
+          Get-Content $checksumPath
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: |
+            release-artifacts/*.exe
+            release-artifacts/*.msi
+            release-artifacts/*.zip
+            release-artifacts/SHA256SUMS.txt

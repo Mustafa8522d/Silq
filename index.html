@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Silq — Motion Screen Studio</title>
+    <script>
+      if (new URLSearchParams(window.location.search).has("overlay")) {
+        document.documentElement.classList.add("silq-overlay");
+      }
+    </script>
+  </head>
+  <body class="text-[#D8E2F0] antialiased selection:bg-[#1B3A73] selection:text-[#D8E2F0]">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

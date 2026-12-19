@@ -1,0 +1,46 @@
+# Logs & temp files
+logs/
+*.log
+npm-debug.log*
+*.tmp
+*.bak
+.env
+.env.*
+
+# Dependencies & frontend build
+node_modules/
+dist/
+dist-ssr/
+
+# Rust / Tauri build & QA outputs
+target/
+src-tauri/target/
+src-tauri/gen/
+
+# IDE & OS metadata
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Local launch scratch, recordings & release artifacts
+.local_launch/
+.silq-projects/
+release-artifacts/
+portable-stage/
+raw.mp4
+system_audio.wav
+mic_audio.wav
+*.mp4
+*.gif
+*.webp
+*.exe
+*.msi
+*.zip
+SHA256SUMS.txt
+
+# Allow intentional README demo assets under docs/media/
+!docs/media/
+!docs/media/**

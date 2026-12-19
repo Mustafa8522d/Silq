@@ -1,0 +1,25 @@
+name: Feature request
+description: Propose a concrete improvement to capture, motion, rendering, or export
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or workflow gap
+      description: What are you trying to record or edit that Silq cannot do cleanly today?
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed behavior
+      description: Describe the expected behavior and any Windows/GPU constraints to consider.
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Workarounds or alternatives
+      description: Optional context on how you currently handle this.

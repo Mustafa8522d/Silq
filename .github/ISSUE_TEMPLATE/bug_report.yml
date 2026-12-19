@@ -1,0 +1,54 @@
+name: Bug report
+description: Report a crash, recording sync issue, shader mismatch, or export failure
+labels: ["bug"]
+body:
+  - type: textarea
+    id: summary
+    attributes:
+      label: What happened
+      description: Concise description of the bug and what you expected instead.
+    validations:
+      required: true
+
+  - type: textarea
+    id: repro
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Select Display 1 (125% DPI)
+        2. Record for 10s with System Audio enabled
+        3. Export as GitHub GIF
+    validations:
+      required: true
+
+  - type: input
+    id: windows_version
+    attributes:
+      label: Windows version & build
+      placeholder: "Windows 11 23H2 (Build 22631)"
+    validations:
+      required: true
+
+  - type: input
+    id: dpi_setup
+    attributes:
+      label: Monitor layout & DPI scaling
+      placeholder: "Single 1920x1080 @ 125%, or Dual 1440p @ 150% + 1080p @ 100%"
+    validations:
+      required: true
+
+  - type: input
+    id: gpu_encoder
+    attributes:
+      label: GPU & detected FFmpeg encoder
+      description: Shown in the Export dialog header or from `check_ffmpeg_status`.
+      placeholder: "RTX 4050 · NVIDIA NVENC (h264_nvenc) · FFmpeg 7.1"
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Error message or logs
+      description: Paste any error banner text or FFmpeg output.
+      render: text
