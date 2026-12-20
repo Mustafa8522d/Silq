@@ -76,7 +76,7 @@ Unter Windows aufgenommen und direkt mit Silqs GitHub-GIF-Preset exportiert (5,9
 | **Bewegung** | Analytische 240-Hz-Federn in geschlossener Form, 200 ms Auto-Zoom-Vorausschau, 1-Euro- + Catmull-Rom-Vektorcursor und 11-Tap-Bewegungsunschärfe (gesperrt unter `0,75 px`, damit statischer Text gestochen scharf bleibt). |
 | **Audio** | 48-kHz-Rust-PCM-Klick-Foley (`Tactile`, `Sharp`, `Deep` oder eigene WAV-Datei), optionaler Zoom-Whoosh sowie synchronisierte WASAPI-System- und Mikrofonaufnahme. |
 | **Export** | 60fps-MP4 (Quelle, 1080p, 4K), adaptives Two-Pass-GitHub-GIF (`< 10 MB`), animiertes WebP und native Windows-`CF_HDROP`-Zwischenablage. |
-| **Datenschutz & Sprachen** | 100 % lokale Verarbeitung, keine Wasserzeichen, keine Telemetrie, MIT-Lizenz, UI in 6 Sprachen (EN, AR mit RTL, DE, FR, ZH, HI). Siehe [SECURITY.md](SECURITY.md). |
+| **Datenschutz & Sprachen** | 100 % lokale Verarbeitung, keine Wasserzeichen, keine Telemetrie, MIT-Lizenz, UI in 6 Sprachen (Englisch, Arabisch, Deutsch, Französisch, Chinesisch und Hindi). Siehe [SECURITY.md](SECURITY.md). |
 
 <a id="install"></a>
 ## Installation
