@@ -1,7 +1,7 @@
 {
   "name": "silq",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Local-first, GPU-accelerated Windows screen recorder and motion studio",
   "type": "module",
   "scripts": {
