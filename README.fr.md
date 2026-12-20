@@ -76,7 +76,7 @@ Enregistré sous Windows et exporté directement avec le profil GIF GitHub de Si
 | **Mouvement** | Ressorts analytiques 240 Hz, anticipation de 200 ms sur le zoom auto, curseur vectoriel 1-Euro + Catmull-Rom, et flou de mouvement directionnel + radial à 11 échantillons désactivé sous `0,75 px` pour préserver la netteté du texte. |
 | **Audio** | Bruitage de clic PCM 48 kHz en Rust (`Tactile`, `Sharp`, `Deep` ou WAV personnalisé), souffle de zoom optionnel, et synchronisation audio système + microphone WASAPI. |
 | **Export** | MP4 60fps (Source, 1080p, 4K), GIF GitHub adaptatif en deux passes (`< 10 Mo`), WebP animé, et copie fichier native Windows `CF_HDROP`. |
-| **Confidentialité & langues** | Traitement 100 % local, aucun filigrane, aucune télémétrie, licence MIT, interface en 6 langues (EN, AR RTL, DE, FR, ZH, HI). Voir [SECURITY.md](SECURITY.md). |
+| **Confidentialité & langues** | Traitement 100 % local, aucun filigrane, aucune télémétrie, licence MIT, interface en 6 langues (anglais, arabe, allemand, français, chinois et hindi). Voir [SECURITY.md](SECURITY.md). |
 
 <a id="install"></a>
 ## Installation
