@@ -24,23 +24,23 @@
 </p>
 
 <p>
-  <a href="https://github.com/Mustafa8522d/Silq/releases/download/v0.1.0/Silq_0.1.0_x64-setup.exe">
+  <a href="https://github.com/Mustafa8522d/Silq/releases/latest/download/Silq-Setup-x64.exe">
     <img src="docs/media/download-windows.svg" alt="Für Windows herunterladen (4,3 MB Installer)" height="46" />
   </a>
 </p>
 
 <p>
   Kostenlos &amp; Open Source (MIT) &middot; Natives Windows 10/11 x64 &middot; 4,3 MB Installer<br />
-  <a href="https://github.com/Mustafa8522d/Silq/releases/download/v0.1.0/silq-v0.1.0-windows-x64-portable.zip">Portable ZIP (5,9 MB)</a>
+  <a href="https://github.com/Mustafa8522d/Silq/releases/latest/download/Silq-Portable-x64.zip">Portable ZIP (5,9 MB)</a>
   &middot;
-  <a href="https://github.com/Mustafa8522d/Silq/releases/tag/v0.1.0">Versionshinweise &amp; Prüfsummen</a>
+  <a href="https://github.com/Mustafa8522d/Silq/releases/latest">Versionshinweise &amp; Prüfsummen</a>
   &middot;
   <a href="#install">Einrichtungsanleitung</a>
 </p>
 
 </div>
 
-> **Der Installer ist noch nicht digital signiert und löst beim ersten Start Windows SmartScreen aus.** Lass den Windows-Schutz aktiviert, überprüfe den Download anhand von [`SHA256SUMS.txt`](https://github.com/Mustafa8522d/Silq/releases/download/v0.1.0/SHA256SUMS.txt) oder [baue direkt aus dem Quellcode](#build-from-source).
+> **Der Installer ist noch nicht digital signiert und löst beim ersten Start Windows SmartScreen aus.** Lass den Windows-Schutz aktiviert, überprüfe den Download anhand von [`SHA256SUMS.txt`](https://github.com/Mustafa8522d/Silq/releases/latest/download/SHA256SUMS.txt) oder [baue direkt aus dem Quellcode](#build-from-source).
 
 ---
 
@@ -83,14 +83,14 @@ Unter Windows aufgenommen und direkt mit Silqs GitHub-GIF-Preset exportiert (5,9
 
 Erfordert **Windows 10 (2004+) oder Windows 11 (x64)**.
 
-### Direkte Downloads (v0.1.0)
+### Direkte Downloads (v0.1.1)
 
 | Paket | Größe | Direkter Download |
 | :--- | :--- | :--- |
-| **Windows Installer (NSIS `.exe`)** | `4,3 MB` | [`Silq_0.1.0_x64-setup.exe`](https://github.com/Mustafa8522d/Silq/releases/download/v0.1.0/Silq_0.1.0_x64-setup.exe) |
-| **Portable ZIP (ohne Installation)** | `5,9 MB` | [`silq-v0.1.0-windows-x64-portable.zip`](https://github.com/Mustafa8522d/Silq/releases/download/v0.1.0/silq-v0.1.0-windows-x64-portable.zip) |
-| **Windows Installer (`.msi`)** | `6,0 MB` | [`Silq_0.1.0_x64_en-US.msi`](https://github.com/Mustafa8522d/Silq/releases/download/v0.1.0/Silq_0.1.0_x64_en-US.msi) |
-| **SHA-256-Prüfsummen** | `288 B` | [`SHA256SUMS.txt`](https://github.com/Mustafa8522d/Silq/releases/download/v0.1.0/SHA256SUMS.txt) |
+| **Windows Installer (NSIS `.exe`)** | `4,3 MB` | [`Silq_0.1.1_x64-setup.exe`](https://github.com/Mustafa8522d/Silq/releases/download/v0.1.1/Silq_0.1.1_x64-setup.exe) |
+| **Portable ZIP (ohne Installation)** | `5,9 MB` | [`silq-v0.1.1-windows-x64-portable.zip`](https://github.com/Mustafa8522d/Silq/releases/download/v0.1.1/silq-v0.1.1-windows-x64-portable.zip) |
+| **Windows Installer (`.msi`)** | `6,0 MB` | [`Silq_0.1.1_x64_en-US.msi`](https://github.com/Mustafa8522d/Silq/releases/download/v0.1.1/Silq_0.1.1_x64_en-US.msi) |
+| **SHA-256-Prüfsummen** | `463 B` | [`SHA256SUMS.txt`](https://github.com/Mustafa8522d/Silq/releases/download/v0.1.1/SHA256SUMS.txt) |
 
 **Erster Start:**
 1. Führe den Installer aus (oder entpacke das Portable-ZIP und starte `silq.exe`).
