@@ -76,7 +76,7 @@ Recorded on Windows and exported directly with Silq's GitHub GIF preset (5.9 MB,
 | **Motion** | 240 Hz analytical closed-form springs, 200 ms look-ahead auto-zoom, 1-Euro + Catmull-Rom vector cursor, and 11-tap directional + radial velocity motion blur gated below `0.75 px` so static text stays sharp. |
 | **Audio** | 48 kHz Rust PCM click Foley (`Tactile`, `Sharp`, `Deep`, or custom WAV), optional zoom whoosh, and WASAPI system + microphone recording sync. |
 | **Export** | 60fps MP4 (Source, 1080p, 4K), adaptive two-pass `< 10 MB` GitHub README GIF, Animated WebP, and Windows `CF_HDROP` file clipboard copy. |
-| **Privacy & languages** | 100% local processing, zero watermarks, zero telemetry, MIT license, and 6 UI languages (English, Arabic RTL, German, French, Simplified Chinese, Hindi). See [SECURITY.md](SECURITY.md). |
+| **Privacy & languages** | 100% local processing, zero watermarks, zero telemetry, MIT license, and 6 UI languages (English, Arabic, German, French, Chinese, and Hindi). See [SECURITY.md](SECURITY.md). |
 
 ## Install
 

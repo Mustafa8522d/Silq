@@ -4,11 +4,10 @@ All notable changes to Silq are documented here.
 
 ## v0.1.1
 
-- Added in-app localization for 6 languages (`English`, `العربية` with full RTL layout, `Deutsch`, `Français`, `简体中文`, `हिन्दी`) via a quiet header language switcher persisted in `%LOCALAPPDATA%\Silq\defaults.json` and `localStorage`.
-- Kept physical coordinate spaces (`WebGL2` canvas, timeline tracks/playhead, sliders, switches, and file paths) strictly `LTR` under Arabic RTL so pointer aiming, trimming, and scrubbing stay pixel-accurate.
-- Added localized GitHub READMEs (`README.ar.md`, `README.de.md`, `README.fr.md`, `README.zh-CN.md`, `README.hi.md`) linked via a top language bar, standalone icon + 1-click Windows download hero button, real Silq-exported demo GIF (`docs/media/silq-demo.gif`), and studio screenshots.
-- Added `SECURITY.md`, `AGENTS.md`, `CHANGELOG.md`, and `.github/pull_request_template.md`, and expanded `CONTRIBUTING.md` with zero-warning and authorship expectations.
-- Cleaned internal phase labels from Rust test report output.
+- Added in-app UI translations for English, Arabic, German, French, Simplified Chinese, and Hindi with a header language switcher saved in `%LOCALAPPDATA%\Silq\defaults.json`.
+- Added translated READMEs (`README.ar.md`, `README.de.md`, `README.fr.md`, `README.zh-CN.md`, `README.hi.md`), a direct Windows download button, demo GIF (`docs/media/silq-demo.gif`), and studio screenshots.
+- Added `SECURITY.md`, `AGENTS.md`, `CHANGELOG.md`, and `.github/pull_request_template.md`, and expanded `CONTRIBUTING.md`.
+- Cleaned internal labels from Rust test report output.
 
 ## v0.1.0
 
