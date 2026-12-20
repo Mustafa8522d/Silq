@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import { pickClickSfxFile } from "../../api/tauri";
 import { clickSfxPlayer } from "../../audio/ClickSfxPlayer";
+import { type TranslationKey, useI18n } from "../../i18n";
 import { type InspectorTab, useStudioStore } from "../../store/studioStore";
 import type {
   AudioSettings,
@@ -25,30 +26,6 @@ import { SegmentedControl } from "../ui/SegmentedControl";
 import { StudioButton } from "../ui/StudioButton";
 import { StudioSlider } from "../ui/StudioSlider";
 import { StudioToggleRow } from "../ui/StudioSwitch";
-
-const INSPECTOR_TABS = [
-  { value: "background" as InspectorTab, label: "Canvas", icon: Palette },
-  { value: "frame" as InspectorTab, label: "Frame", icon: Frame },
-  { value: "motion" as InspectorTab, label: "Motion", icon: Sparkles },
-  { value: "cursor" as InspectorTab, label: "Cursor", icon: MousePointer2 },
-] as const;
-
-const MOTION_PRESETS = [
-  { value: "snappy" as MotionPreset, label: "Snappy" },
-  { value: "silky" as MotionPreset, label: "Silky" },
-  { value: "bouncy" as MotionPreset, label: "Bouncy" },
-] as const;
-
-const SFX_PRESETS = [
-  { value: "default" as ClickSfxPreset, label: "Tactile" },
-  { value: "sharp" as ClickSfxPreset, label: "Sharp" },
-  { value: "deep" as ClickSfxPreset, label: "Deep" },
-] as const;
-
-const SFX_VARIATIONS = [
-  { value: "natural", label: "Natural" },
-  { value: "crisp", label: "Crisp" },
-] as const;
 
 const DEFAULT_AUDIO: AudioSettings = {
   click_sfx_enabled: true,
@@ -109,6 +86,7 @@ function SectionHeading({
 }
 
 export function Inspector() {
+  const { t } = useI18n();
   const loaded = useStudioStore((s) => s.loaded);
   const inspectorTab = useStudioStore((s) => s.inspectorTab);
   const setInspectorTab = useStudioStore((s) => s.setInspectorTab);
@@ -181,15 +159,39 @@ export function Inspector() {
     }
   };
 
+  const inspectorTabs = [
+    { value: "background" as InspectorTab, label: t("inspector.tab.canvas"), icon: Palette },
+    { value: "frame" as InspectorTab, label: t("inspector.tab.frame"), icon: Frame },
+    { value: "motion" as InspectorTab, label: t("inspector.tab.motion"), icon: Sparkles },
+    { value: "cursor" as InspectorTab, label: t("inspector.tab.cursor"), icon: MousePointer2 },
+  ] as const;
+
+  const motionPresets = [
+    { value: "snappy" as MotionPreset, label: t("inspector.preset.snappy") },
+    { value: "silky" as MotionPreset, label: t("inspector.preset.silky") },
+    { value: "bouncy" as MotionPreset, label: t("inspector.preset.bouncy") },
+  ] as const;
+
+  const sfxPresets = [
+    { value: "default" as ClickSfxPreset, label: t("inspector.sfx.tactile") },
+    { value: "sharp" as ClickSfxPreset, label: t("inspector.sfx.sharp") },
+    { value: "deep" as ClickSfxPreset, label: t("inspector.sfx.deep") },
+  ] as const;
+
+  const sfxVariations = [
+    { value: "natural", label: t("inspector.sfx.natural") },
+    { value: "crisp", label: t("inspector.sfx.crisp") },
+  ] as const;
+
   return (
-    <aside className="flex w-[268px] shrink-0 flex-col border-l border-[rgba(216,226,240,0.07)] bg-[#0A1631]">
+    <aside className="flex w-[268px] shrink-0 flex-col border-s border-[rgba(216,226,240,0.07)] bg-[#0A1631]">
       {/* Compact 4-Tab Switcher */}
       <div className="border-b border-[rgba(216,226,240,0.07)] px-3 py-2.5">
         <SegmentedControl
           stacked
           value={inspectorTab}
           onChange={setInspectorTab}
-          options={INSPECTOR_TABS}
+          options={inspectorTabs}
         />
       </div>
 
@@ -198,7 +200,7 @@ export function Inspector() {
         {inspectorTab === "background" && (
           <>
             <div>
-              <SectionHeading>Backdrop</SectionHeading>
+              <SectionHeading>{t("inspector.backdrop")}</SectionHeading>
               <div className="grid grid-cols-2 gap-2">
                 {BACKGROUND_PRESETS.map((preset) => {
                   const selected = project.background.preset_id === preset.id;
@@ -208,6 +210,7 @@ export function Inspector() {
                       : preset.style.kind === "solid"
                         ? rgbaToCss(preset.style.colors[0])
                         : `linear-gradient(${preset.style.angle_deg}deg, ${rgbaToCss(preset.style.colors[0])}, ${rgbaToCss(preset.style.colors[1])}, ${rgbaToCss(preset.style.colors[3])})`;
+                  const bgKey = `bg.${preset.id}` as TranslationKey;
                   return (
                     <button
                       key={preset.id}
@@ -218,7 +221,7 @@ export function Inspector() {
                           background: { ...preset.style },
                         }))
                       }
-                      className={`flex cursor-pointer flex-col overflow-hidden rounded-[8px] text-left transition-colors duration-140 ${
+                      className={`flex cursor-pointer flex-col overflow-hidden rounded-[8px] text-start transition-colors duration-140 ${
                         selected
                           ? "border border-[#D8E2F0] ring-1 ring-[#1B3A73]"
                           : "border border-[rgba(216,226,240,0.08)] hover:border-[rgba(216,226,240,0.20)]"
@@ -228,8 +231,8 @@ export function Inspector() {
                         className="h-[38px] w-full"
                         style={{ background: swatchBg }}
                       />
-                      <div className="bg-[#0E1C3D] px-2 py-1.5 text-[11px] font-medium text-[#D8E2F0]">
-                        {preset.label}
+                      <div className="truncate bg-[#0E1C3D] px-2 py-1.5 text-[11px] font-medium text-[#D8E2F0]">
+                        {t(bgKey)}
                       </div>
                     </button>
                   );
@@ -238,14 +241,14 @@ export function Inspector() {
             </div>
 
             <div className="border-t border-[rgba(216,226,240,0.07)] pt-4">
-              <SectionHeading>Solid Color</SectionHeading>
+              <SectionHeading>{t("inspector.solidColor")}</SectionHeading>
               <label className="flex cursor-pointer items-center justify-between rounded-[7px] border border-[rgba(216,226,240,0.08)] bg-[#0E1C3D] px-2.5 py-2 transition-colors duration-140 hover:border-[rgba(216,226,240,0.16)]">
                 <div className="flex items-center gap-2">
                   <span
                     className="h-4 w-4 rounded-[4px] border border-[rgba(216,226,240,0.20)]"
                     style={{ backgroundColor: currentHex }}
                   />
-                  <span className="font-mono-time text-[11.5px] uppercase text-[#D8E2F0]">
+                  <span dir="ltr" className="font-mono-time text-[11.5px] uppercase text-[#D8E2F0]">
                     {currentHex}
                   </span>
                 </div>
@@ -276,9 +279,9 @@ export function Inspector() {
         {inspectorTab === "frame" && (
           <>
             <div className="space-y-3.5">
-              <SectionHeading>Geometry</SectionHeading>
+              <SectionHeading>{t("inspector.geometry")}</SectionHeading>
               <StudioSlider
-                label="Padding"
+                label={t("inspector.padding")}
                 valueLabel={`${Math.round(project.frame.padding * 100)}%`}
                 min={0}
                 max={0.18}
@@ -296,7 +299,7 @@ export function Inspector() {
                 }
               />
               <StudioSlider
-                label="Radius"
+                label={t("inspector.cornerRadius")}
                 valueLabel={`${Math.round(project.frame.border_radius)}px`}
                 min={0}
                 max={40}
@@ -313,9 +316,9 @@ export function Inspector() {
             </div>
 
             <div className="space-y-3 border-t border-[rgba(216,226,240,0.07)] pt-4">
-              <SectionHeading>Elevation</SectionHeading>
+              <SectionHeading>{t("inspector.shadow")}</SectionHeading>
               <StudioSlider
-                label="Shadow"
+                label={t("inspector.shadow")}
                 valueLabel={`${Math.round(project.frame.shadow_intensity * 100)}%`}
                 min={0}
                 max={1}
@@ -330,7 +333,7 @@ export function Inspector() {
                 }
               />
               <StudioToggleRow
-                label="Inset Rim"
+                label={t("inspector.insetBorder")}
                 checked={project.frame.inset_border_opacity > 0.01}
                 onToggle={() =>
                   updateProject((prev) => ({
@@ -350,7 +353,7 @@ export function Inspector() {
         {inspectorTab === "motion" && (
           <>
             <div>
-              <SectionHeading>Spring Curve</SectionHeading>
+              <SectionHeading>{t("inspector.springCurve")}</SectionHeading>
               <SegmentedControl
                 size="sm"
                 value={project.motion.preset}
@@ -363,14 +366,14 @@ export function Inspector() {
                     { recomputeMotion: true, immediate: true }
                   )
                 }
-                options={MOTION_PRESETS}
+                options={motionPresets}
               />
             </div>
 
             <div className="space-y-3.5 border-t border-[rgba(216,226,240,0.07)] pt-4">
-              <SectionHeading>Camera</SectionHeading>
+              <SectionHeading>{t("inspector.camera")}</SectionHeading>
               <StudioSlider
-                label="Zoom Depth"
+                label={t("inspector.zoomDepth")}
                 valueLabel={`${project.motion.default_zoom.toFixed(1)}×`}
                 min={1.3}
                 max={3.2}
@@ -391,7 +394,7 @@ export function Inspector() {
                 }
               />
               <StudioSlider
-                label="Motion Blur"
+                label={t("inspector.motionBlur")}
                 valueLabel={`${Math.round(project.motion.motion_blur_shutter * 100)}%`}
                 min={0}
                 max={1}
@@ -406,7 +409,7 @@ export function Inspector() {
                 }
               />
               <StudioSlider
-                label="Look-Ahead"
+                label={t("inspector.lookAhead")}
                 valueLabel={`${Math.round(project.motion.look_ahead_ms)}ms`}
                 min={120}
                 max={260}
@@ -424,7 +427,7 @@ export function Inspector() {
                 }
               />
               <StudioToggleRow
-                label="Hover Dwell Focus"
+                label={t("inspector.hoverDwell")}
                 checked={project.motion.dwell_zoom_enabled ?? true}
                 onToggle={() =>
                   updateProject((prev) => ({
@@ -441,13 +444,13 @@ export function Inspector() {
             {/* Subtle Optional Zoom Whoosh Foley */}
             <div className="space-y-2.5 border-t border-[rgba(216,226,240,0.07)] pt-3.5">
               <div className="flex items-center justify-between">
-                <SectionHeading inline>Zoom Audio</SectionHeading>
+                <SectionHeading inline>{t("inspector.zoomAudio")}</SectionHeading>
                 <StudioButton
                   variant="ghost"
                   size="icon"
                   onClick={() => void clickSfxPlayer.previewZoomWhoosh(audio)}
-                  title="Preview zoom air whoosh"
-                  aria-label="Preview zoom air whoosh"
+                  title={t("inspector.previewWhoosh")}
+                  aria-label={t("inspector.previewWhoosh")}
                   className="h-6 w-6"
                 >
                   <Volume2 className="h-[13.5px] w-[13.5px]" strokeWidth={1.65} />
@@ -455,7 +458,7 @@ export function Inspector() {
               </div>
 
               <StudioToggleRow
-                label="Zoom Whoosh"
+                label={t("inspector.zoomWhoosh")}
                 checked={audio.zoom_sfx_enabled ?? false}
                 onToggle={() => {
                   const nextOn = !(audio.zoom_sfx_enabled ?? false);
@@ -474,7 +477,7 @@ export function Inspector() {
               {(audio.zoom_sfx_enabled ?? false) && (
                 <div className="space-y-2.5">
                   <StudioSlider
-                    label="Whoosh Volume"
+                    label={t("inspector.whooshVolume")}
                     valueLabel={`${Math.round((audio.zoom_sfx_volume ?? 0.2) * 100)}%`}
                     min={0}
                     max={1}
@@ -493,6 +496,7 @@ export function Inspector() {
                   {audio.zoom_sfx_path ? (
                     <div className="flex items-center justify-between gap-2 rounded-[7px] border border-[rgba(216,226,240,0.09)] bg-[#0E1C3D] px-2.5 py-1.5">
                       <span
+                        dir="ltr"
                         className="font-mono-time truncate text-[11px] text-[#D8E2F0]"
                         title={audio.zoom_sfx_path}
                       >
@@ -508,7 +512,7 @@ export function Inspector() {
                           updateProject((prev) => ({ ...prev, audio: nextAudio }));
                           void clickSfxPlayer.previewZoomWhoosh(nextAudio);
                         }}
-                        title="Revert to built-in studio air whoosh"
+                        title={t("common.reset")}
                         className="cursor-pointer rounded-[4px] p-0.5 text-[#B9BFCB] transition-colors hover:text-[#D8E2F0]"
                       >
                         <X className="h-3 w-3" strokeWidth={1.7} />
@@ -517,16 +521,15 @@ export function Inspector() {
                   ) : (
                     <div className="flex items-center justify-between">
                       <span className="text-[11px] text-[rgba(185,191,203,0.55)]">
-                        Warm Air (Built-in)
+                        {t("inspector.warmAir")}
                       </span>
                       <button
                         type="button"
                         onClick={() => void handlePickCustomZoomWav()}
                         className="inline-flex cursor-pointer items-center gap-1 rounded-[5px] px-1.5 py-0.5 text-[10.5px] font-medium text-[#B9BFCB] transition-colors duration-140 hover:bg-[#0E1C3D] hover:text-[#D8E2F0]"
-                        title="Choose custom zoom whoosh .wav"
                       >
                         <FolderOpen className="h-3 w-3" strokeWidth={1.65} />
-                        <span>Custom WAV</span>
+                        <span>{t("inspector.customWav")}</span>
                       </button>
                     </div>
                   )}
@@ -536,10 +539,10 @@ export function Inspector() {
 
             {(loaded.system_audio_path || loaded.mic_audio_path) && (
               <div className="space-y-1 border-t border-[rgba(216,226,240,0.07)] pt-4">
-                <SectionHeading>Audio Mix</SectionHeading>
+                <SectionHeading>{t("inspector.audioMix")}</SectionHeading>
                 {loaded.system_audio_path && (
                   <StudioToggleRow
-                    label="System Audio"
+                    label={t("inspector.systemAudio")}
                     icon={Volume2}
                     checked={previewSystemAudio}
                     onToggle={togglePreviewSystemAudio}
@@ -547,7 +550,7 @@ export function Inspector() {
                 )}
                 {loaded.mic_audio_path && (
                   <StudioToggleRow
-                    label="Microphone"
+                    label={t("inspector.microphone")}
                     icon={Mic}
                     checked={previewMicAudio}
                     onToggle={togglePreviewMicAudio}
@@ -561,9 +564,9 @@ export function Inspector() {
         {inspectorTab === "cursor" && (
           <>
             <div className="space-y-1.5">
-              <SectionHeading>Pointer</SectionHeading>
+              <SectionHeading>{t("inspector.pointer")}</SectionHeading>
               <StudioToggleRow
-                label="Vector Cursor"
+                label={t("inspector.vectorCursor")}
                 checked={project.cursor.visible}
                 onToggle={() =>
                   updateProject(
@@ -577,7 +580,7 @@ export function Inspector() {
               />
               <div className="py-1">
                 <StudioSlider
-                  label="Scale"
+                  label={t("inspector.scale")}
                   valueLabel={`${Math.round(project.cursor.size * 100)}%`}
                   min={0.6}
                   max={2.0}
@@ -593,7 +596,7 @@ export function Inspector() {
                 />
               </div>
               <StudioToggleRow
-                label="Motion Tilt"
+                label={t("inspector.motionTilt")}
                 checked={project.cursor.tilt_strength > 0.01}
                 onToggle={() =>
                   updateProject(
@@ -609,7 +612,7 @@ export function Inspector() {
                 }
               />
               <StudioToggleRow
-                label="Click Ripple"
+                label={t("inspector.clickRipple")}
                 checked={project.cursor.click_ripple}
                 onToggle={() =>
                   updateProject(
@@ -629,7 +632,7 @@ export function Inspector() {
                 }
               />
               <StudioToggleRow
-                label="Auto-Hide Idle"
+                label={t("inspector.autoHideIdle")}
                 checked={project.cursor.auto_hide_idle_sec > 0}
                 onToggle={() =>
                   updateProject(
@@ -646,7 +649,7 @@ export function Inspector() {
                 }
               />
               <StudioToggleRow
-                label="Keystroke HUD"
+                label={t("inspector.keystrokeHud")}
                 icon={Keyboard}
                 checked={project.cursor.show_keystroke_hud ?? true}
                 onToggle={() =>
@@ -667,13 +670,13 @@ export function Inspector() {
             {/* Studio Click SFX Engine Controls */}
             <div className="space-y-2.5 border-t border-[rgba(216,226,240,0.07)] pt-3.5 pb-1">
               <div className="flex items-center justify-between">
-                <SectionHeading inline>Click Sound</SectionHeading>
+                <SectionHeading inline>{t("inspector.clickSound")}</SectionHeading>
                 <StudioButton
                   variant="ghost"
                   size="icon"
                   onClick={() => void clickSfxPlayer.preview(audio)}
-                  title="Preview click sound"
-                  aria-label="Preview click sound"
+                  title={t("inspector.previewClick")}
+                  aria-label={t("inspector.previewClick")}
                   className="h-6 w-6"
                 >
                   <Volume2 className="h-[13.5px] w-[13.5px]" strokeWidth={1.65} />
@@ -681,7 +684,7 @@ export function Inspector() {
               </div>
 
               <StudioToggleRow
-                label="Click SFX"
+                label={t("inspector.clickSfx")}
                 checked={audio.click_sfx_enabled}
                 onToggle={() =>
                   patchAudio(
@@ -694,7 +697,7 @@ export function Inspector() {
               {audio.click_sfx_enabled && (
                 <div className="space-y-2.5">
                   <StudioSlider
-                    label="Volume"
+                    label={t("inspector.volume")}
                     valueLabel={`${Math.round(audio.click_sfx_volume * 100)}%`}
                     min={0}
                     max={1}
@@ -710,22 +713,22 @@ export function Inspector() {
                   <div className="space-y-1.5">
                     <div className="flex items-center justify-between">
                       <span className="text-[12px] font-medium text-[#B9BFCB]">
-                        Sample
+                        {t("inspector.sample")}
                       </span>
                       <button
                         type="button"
                         onClick={() => void handlePickCustomWav()}
                         className="inline-flex cursor-pointer items-center gap-1 rounded-[5px] px-1.5 py-0.5 text-[10.5px] font-medium text-[#B9BFCB] transition-colors duration-140 hover:bg-[#0E1C3D] hover:text-[#D8E2F0]"
-                        title="Choose custom .wav file"
                       >
                         <FolderOpen className="h-3 w-3" strokeWidth={1.65} />
-                        <span>Custom WAV</span>
+                        <span>{t("inspector.customWav")}</span>
                       </button>
                     </div>
 
                     {audio.click_sfx_path ? (
                       <div className="flex items-center justify-between gap-2 rounded-[7px] border border-[rgba(216,226,240,0.09)] bg-[#0E1C3D] px-2.5 py-1.5">
                         <span
+                          dir="ltr"
                           className="font-mono-time truncate text-[11px] text-[#D8E2F0]"
                           title={audio.click_sfx_path}
                         >
@@ -734,7 +737,7 @@ export function Inspector() {
                         <button
                           type="button"
                           onClick={() => patchAudio({ click_sfx_path: null }, true)}
-                          title="Revert to bundled sound"
+                          title={t("common.reset")}
                           className="cursor-pointer rounded-[4px] p-0.5 text-[#B9BFCB] transition-colors hover:text-[#D8E2F0]"
                         >
                           <X className="h-3 w-3" strokeWidth={1.7} />
@@ -750,14 +753,14 @@ export function Inspector() {
                             true
                           )
                         }
-                        options={SFX_PRESETS}
+                        options={sfxPresets}
                       />
                     )}
                   </div>
 
                   <div className="space-y-1.5">
                     <span className="text-[12px] font-medium text-[#B9BFCB]">
-                      Variation
+                      {t("inspector.variation")}
                     </span>
                     <SegmentedControl
                       size="sm"
@@ -765,12 +768,12 @@ export function Inspector() {
                       onChange={(v) =>
                         patchAudio({ click_sfx_humanize: v === "natural" }, true)
                       }
-                      options={SFX_VARIATIONS}
+                      options={sfxVariations}
                     />
                   </div>
 
                   <StudioToggleRow
-                    label="Double-Click Accent"
+                    label={t("inspector.doubleClickAccent")}
                     checked={audio.click_sfx_double_accent}
                     onToggle={() =>
                       patchAudio({
@@ -791,15 +794,15 @@ export function Inspector() {
           type="button"
           onClick={() => void handleSaveAsDefault()}
           className="inline-flex h-6 cursor-pointer items-center gap-1.5 rounded-[6px] px-2 text-[11px] font-medium text-[#B9BFCB] transition-colors duration-140 hover:bg-[rgba(216,226,240,0.06)] hover:text-[#D8E2F0]"
-          title="Save current style settings for all future recordings"
+          title={t("inspector.saveDefaultTooltip")}
         >
           {savedDefaultFlash ? (
             <>
               <Check className="h-3 w-3 text-[#D8E2F0]" strokeWidth={2.1} />
-              <span className="text-[#D8E2F0]">Saved</span>
+              <span className="text-[#D8E2F0]">{t("common.saved")}</span>
             </>
           ) : (
-            <span>Save as Default</span>
+            <span>{t("inspector.saveDefault")}</span>
           )}
         </button>
 
@@ -807,8 +810,8 @@ export function Inspector() {
           variant="ghost"
           size="icon"
           onClick={() => void resetStyleToFactoryDefaults()}
-          title="Reset saved defaults & current style to factory settings"
-          aria-label="Reset style defaults"
+          title={t("inspector.resetDefaultTooltip")}
+          aria-label={t("inspector.resetDefaultTooltip")}
           className="h-6 w-6"
         >
           <RotateCcw className="h-[12.5px] w-[12.5px]" strokeWidth={1.65} />

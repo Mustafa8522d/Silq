@@ -1,4 +1,5 @@
 import { useRef, useState } from "react";
+import { useI18n } from "../../i18n";
 
 interface StudioSliderProps {
   label: string;
@@ -25,6 +26,7 @@ export function StudioSlider({
   onCommit,
   compact = false,
 }: StudioSliderProps) {
+  const { t } = useI18n();
   const trackRef = useRef<HTMLDivElement | null>(null);
   const lastValueRef = useRef<number>(value);
   lastValueRef.current = value;
@@ -153,12 +155,13 @@ export function StudioSlider({
 
   const scrubReadout = (
     <span
+      dir="ltr"
       onPointerDown={handleScrubPointerDown}
       onPointerMove={handleScrubPointerMove}
       onPointerUp={handleScrubPointerUp}
       onPointerCancel={handleScrubPointerUp}
       onDoubleClick={handleDoubleClick}
-      title="Drag horizontally to scrub (Shift = fine) · Double-click to reset"
+      title={t("slider.scrubTooltip")}
       className={`font-mono-time shrink-0 cursor-ew-resize rounded-[5px] px-1.5 py-0.5 text-[11px] transition-colors duration-140 select-none ${
         scrubbing
           ? "bg-[#1B3A73] text-[#D8E2F0]"
@@ -171,7 +174,7 @@ export function StudioSlider({
 
   if (compact && !label) {
     return (
-      <div className="flex items-center gap-2">
+      <div dir="ltr" className="flex items-center gap-2">
         <div
           ref={trackRef}
           role="slider"
@@ -217,6 +220,7 @@ export function StudioSlider({
 
       <div
         ref={trackRef}
+        dir="ltr"
         role="slider"
         tabIndex={0}
         aria-label={label}
@@ -229,7 +233,7 @@ export function StudioSlider({
         onPointerCancel={handleTrackPointerUp}
         onDoubleClick={handleDoubleClick}
         onKeyDown={handleKeyDown}
-        title={defaultValue !== undefined ? "Drag or double-click to reset" : undefined}
+        title={defaultValue !== undefined ? t("slider.resetTooltip") : undefined}
         className="group relative flex h-4 w-full cursor-pointer items-center outline-none select-none"
       >
         <div className="relative h-[3px] w-full overflow-hidden rounded-full bg-[#050B18]">

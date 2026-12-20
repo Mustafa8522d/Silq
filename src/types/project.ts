@@ -194,6 +194,7 @@ export interface UserStyleDefaults {
   cursor: CursorSettings;
   audio: AudioSettings;
   countdown_enabled: boolean;
+  language?: string;
 }
 
 export interface ProjectSettings {

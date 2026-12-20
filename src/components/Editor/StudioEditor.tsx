@@ -1,12 +1,14 @@
 import { useEffect } from "react";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { ArrowLeft, Columns2, Download, Wand2 } from "lucide-react";
+import { useI18n } from "../../i18n";
 import { playbackEngine } from "../../store/playbackEngine";
 import { useStudioStore } from "../../store/studioStore";
 import type { AspectRatio } from "../../types/project";
 import { ExportModal } from "../ExportModal/ExportModal";
 import { Inspector } from "../Inspector/Inspector";
 import { Timeline } from "../Timeline/Timeline";
+import { LanguageSwitcher } from "../ui/LanguageSwitcher";
 import { SegmentedControl } from "../ui/SegmentedControl";
 import { StudioButton } from "../ui/StudioButton";
 import { WindowControls } from "../ui/WindowControls";
@@ -23,6 +25,7 @@ const isTauriRuntime = () =>
   typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
 
 export function StudioEditor() {
+  const { t } = useI18n();
   const loaded = useStudioStore((s) => s.loaded);
   const compareRaw = useStudioStore((s) => s.compareRaw);
   const debugOverlay = useStudioStore((s) => s.debugOverlay);
@@ -156,23 +159,24 @@ export function StudioEditor() {
       <header
         data-tauri-drag-region
         onDoubleClick={handleTopBarDoubleClick}
-        className="flex h-[44px] shrink-0 items-center justify-between gap-3 border-b border-[rgba(216,226,240,0.07)] bg-[#0A1631] pr-1.5 pl-2.5"
+        className="flex h-[44px] shrink-0 items-center justify-between gap-3 border-b border-[rgba(216,226,240,0.07)] bg-[#0A1631] ps-2.5 pe-1.5"
       >
         <div className="flex min-w-0 items-center gap-2">
           <StudioButton
             variant="ghost"
             size="xs"
             onClick={() => void returnToCapture()}
-            title="Back to Capture"
+            title={t("editor.backToCapture")}
           >
-            <ArrowLeft className="h-[14px] w-[14px]" strokeWidth={1.65} />
-            <span>Capture</span>
+            <ArrowLeft className="h-[14px] w-[14px] rtl:rotate-180" strokeWidth={1.65} />
+            <span>{t("editor.capture")}</span>
           </StudioButton>
 
           <span className="h-3.5 w-px bg-[rgba(216,226,240,0.09)]" />
 
           <input
             type="text"
+            dir="auto"
             value={loaded.project.name}
             onChange={(e) =>
               updateProject((prev) => ({ ...prev, name: e.target.value }))
@@ -182,7 +186,7 @@ export function StudioEditor() {
 
           {savingProject && (
             <span className="font-mono-time text-[10px] text-[rgba(185,191,203,0.45)]">
-              Saving
+              {t("common.saving")}
             </span>
           )}
           {debugOverlay && (
@@ -201,6 +205,7 @@ export function StudioEditor() {
             <SegmentedControl
               size="sm"
               mono
+              ltr
               value={effectiveAspect}
               onChange={(ratio) =>
                 updateProject(
@@ -213,40 +218,41 @@ export function StudioEditor() {
           </div>
         </div>
 
-        {/* Right Actions + Integrated Windows Chrome */}
+        {/* Right Actions + Language + Integrated Windows Chrome */}
         <div className="flex items-center gap-1.5">
           <StudioButton
             variant={compareRaw ? "sapphire" : "ghost"}
             size="xs"
             onClick={() => setCompareRaw(!compareRaw)}
-            title="Compare Raw Original (Hold Tab)"
+            title={t("editor.compareTooltip")}
           >
             <Columns2 className="h-[13.5px] w-[13.5px]" strokeWidth={1.65} />
-            <span className="hidden lg:inline">Compare</span>
+            <span className="hidden lg:inline">{t("editor.compare")}</span>
           </StudioButton>
 
           <StudioButton
             variant="ghost"
             size="xs"
             onClick={() => void regenerateAutoZoom()}
-            title="Regenerate Auto-Zoom"
+            title={t("editor.autoZoomTooltip")}
           >
             <Wand2 className="h-[13.5px] w-[13.5px]" strokeWidth={1.65} />
-            <span className="hidden lg:inline">Auto-Zoom</span>
+            <span className="hidden lg:inline">{t("editor.autoZoom")}</span>
           </StudioButton>
 
           <StudioButton
             variant="primary"
             size="xs"
             onClick={() => setExportModalOpen(true)}
-            title="Export (Ctrl+E)"
+            title={t("editor.exportTooltip")}
           >
             <Download className="h-[13px] w-[13px]" strokeWidth={1.85} />
-            <span>Export</span>
+            <span>{t("editor.export")}</span>
           </StudioButton>
 
           <span className="mx-1 h-3.5 w-px bg-[rgba(216,226,240,0.09)]" />
 
+          <LanguageSwitcher />
           <WindowControls />
         </div>
       </header>

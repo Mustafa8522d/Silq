@@ -195,12 +195,14 @@ fn load_default_settings() -> UserStyleDefaults {
 fn save_default_settings(
     project: ProjectSettings,
     countdown_enabled: Option<bool>,
+    language: Option<String>,
 ) -> Result<UserStyleDefaults, String> {
     let existing = load_user_defaults();
-    let defaults = UserStyleDefaults::from_project(
+    let mut defaults = UserStyleDefaults::from_project(
         &project,
         countdown_enabled.unwrap_or(existing.countdown_enabled),
     );
+    defaults.language = language.unwrap_or(existing.language);
     save_user_defaults(&defaults).map_err(|e| e.to_string())?;
     Ok(defaults)
 }
@@ -214,6 +216,18 @@ fn reset_default_settings() -> Result<UserStyleDefaults, String> {
 fn set_countdown_default(enabled: bool) -> Result<UserStyleDefaults, String> {
     let mut defaults = load_user_defaults();
     defaults.countdown_enabled = enabled;
+    save_user_defaults(&defaults).map_err(|e| e.to_string())?;
+    Ok(defaults)
+}
+
+#[tauri::command]
+fn set_language_default(language: String) -> Result<UserStyleDefaults, String> {
+    let normalized = match language.as_str() {
+        "en" | "ar" | "de" | "fr" | "zh" | "hi" => language,
+        _ => "en".to_string(),
+    };
+    let mut defaults = load_user_defaults();
+    defaults.language = normalized;
     save_user_defaults(&defaults).map_err(|e| e.to_string())?;
     Ok(defaults)
 }
@@ -419,6 +433,7 @@ pub fn run() {
             save_default_settings,
             reset_default_settings,
             set_countdown_default,
+            set_language_default,
             start_export,
             cancel_export,
             copy_file_to_clipboard,

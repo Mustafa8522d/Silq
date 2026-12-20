@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { toAssetUrl } from "../../api/tauri";
+import { useI18n } from "../../i18n";
 import {
   aspectRatioNumber,
   type CameraSnapshot,
@@ -53,6 +54,7 @@ function resolveDisplayFocus(
 }
 
 export function PreviewStage() {
+  const { t } = useI18n();
   const loaded = useStudioStore((s) => s.loaded);
   const selectedZoomId = useStudioStore((s) => s.selectedZoomId);
   const compareRaw = useStudioStore((s) => s.compareRaw);
@@ -535,6 +537,7 @@ export function PreviewStage() {
         </div>
       ) : (
         <div
+          dir="ltr"
           className="relative overflow-hidden rounded-[8px] border border-[rgba(216,226,240,0.09)] shadow-[0_20px_60px_rgba(2,6,16,0.75)]"
           style={{ width: canvasCssSize.w, height: canvasCssSize.h }}
         >
@@ -559,7 +562,7 @@ export function PreviewStage() {
                 ? "pointer-events-auto cursor-grab active:cursor-grabbing"
                 : "pointer-events-none"
             }`}
-            title="Drag or click anywhere on canvas to aim selected zoom"
+            title={t("editor.aimTooltip")}
           >
             {/* Outer subtle focal ring */}
             <div
@@ -648,11 +651,11 @@ export function PreviewStage() {
                 <div className="mb-1 flex items-center gap-3 text-[9.5px] font-semibold uppercase tracking-[0.08em] text-[#B9BFCB]">
                   <span className="inline-flex items-center gap-1">
                     <span className="h-1.5 w-1.5 rounded-full bg-[#22C55E]" />
-                    Raw Cursor
+                    {t("editor.debugRawCursor")}
                   </span>
                   <span className="inline-flex items-center gap-1">
                     <span className="h-1.5 w-1.5 rounded-full bg-[#D8E2F0]" />
-                    Cam Target
+                    {t("editor.debugCamTarget")}
                   </span>
                 </div>
                 <pre
@@ -665,7 +668,7 @@ export function PreviewStage() {
 
           {compareRaw && (
             <div className="pointer-events-none absolute top-2.5 left-2.5 rounded-[5px] border border-[rgba(216,226,240,0.14)] bg-[#0A1631]/90 px-2 py-0.5 text-[10px] font-medium tracking-[0.06em] text-[#D8E2F0]">
-              RAW
+              {t("editor.rawBadge")}
             </div>
           )}
         </div>

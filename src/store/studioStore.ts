@@ -35,6 +35,7 @@ import type {
   RecentProjectSummary,
   ZoomSegment,
 } from "../types/project";
+import { useI18nStore } from "../i18n";
 import { playbackEngine } from "./playbackEngine";
 
 export type AppMode = "capture" | "editor";
@@ -222,6 +223,7 @@ export const useStudioStore = create<StudioStore>((set, get) => ({
         try {
           const defaults = await loadDefaultSettings();
           set({ countdownEnabled: defaults.countdown_enabled ?? true });
+          useI18nStore.getState().hydrateLocale(defaults.language);
         } catch {
           // Non-fatal outside Tauri
         }
@@ -618,7 +620,11 @@ export const useStudioStore = create<StudioStore>((set, get) => ({
       return false;
     }
     try {
-      await saveDefaultSettings(current.project, get().countdownEnabled);
+      await saveDefaultSettings(
+        current.project,
+        get().countdownEnabled,
+        useI18nStore.getState().locale
+      );
       return true;
     } catch (err) {
       set({ errorBanner: `Failed saving defaults: ${String(err)}` });

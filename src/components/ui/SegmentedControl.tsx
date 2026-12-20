@@ -1,4 +1,5 @@
 import type { LucideIcon } from "lucide-react";
+import { useI18n } from "../../i18n";
 
 export interface SegmentedOption<T extends string> {
   value: T;
@@ -14,6 +15,7 @@ interface SegmentedControlProps<T extends string> {
   mono?: boolean;
   fullWidth?: boolean;
   stacked?: boolean;
+  ltr?: boolean;
 }
 
 export function SegmentedControl<T extends string>({
@@ -24,15 +26,20 @@ export function SegmentedControl<T extends string>({
   mono = false,
   fullWidth = true,
   stacked = false,
+  ltr = false,
 }: SegmentedControlProps<T>) {
+  const { isRtl } = useI18n();
+  const effectiveRtl = !ltr && isRtl;
   const activeIdx = Math.max(
     0,
     options.findIndex((o) => o.value === value)
   );
   const count = Math.max(1, options.length);
+  const shiftPct = effectiveRtl ? -activeIdx * 100 : activeIdx * 100;
 
   return (
     <div
+      dir={ltr ? "ltr" : undefined}
       className={`relative grid rounded-[8px] border border-[rgba(216,226,240,0.07)] bg-[#050B18] p-[2px] ${
         fullWidth ? "w-full" : "inline-grid"
       }`}
@@ -40,10 +47,10 @@ export function SegmentedControl<T extends string>({
     >
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute top-[2px] bottom-[2px] left-[2px] rounded-[6px] bg-[#1B3A73] transition-transform duration-140 ease-[cubic-bezier(0.2,0,0,1)]"
+        className="pointer-events-none absolute top-[2px] bottom-[2px] start-[2px] rounded-[6px] bg-[#1B3A73] transition-transform duration-140 ease-[cubic-bezier(0.2,0,0,1)]"
         style={{
           width: `calc((100% - 4px) / ${count})`,
-          transform: `translate3d(${activeIdx * 100}%, 0, 0)`,
+          transform: `translate3d(${shiftPct}%, 0, 0)`,
         }}
       />
 

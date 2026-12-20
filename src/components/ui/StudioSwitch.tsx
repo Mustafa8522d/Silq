@@ -14,6 +14,7 @@ export function StudioSwitch({
   return (
     <button
       type="button"
+      dir="ltr"
       role="switch"
       aria-checked={checked}
       aria-label={ariaLabel}
@@ -68,7 +69,7 @@ export function StudioToggleRow({
           onToggle();
         }
       }}
-      className="-mx-1.5 flex h-8 cursor-pointer items-center justify-between gap-2.5 rounded-[7px] px-1.5 text-left transition-colors duration-140 hover:bg-[rgba(216,226,240,0.04)]"
+      className="-mx-1.5 flex h-8 cursor-pointer items-center justify-between gap-2.5 rounded-[7px] px-1.5 text-start transition-colors duration-140 hover:bg-[rgba(216,226,240,0.04)]"
     >
       <div className="flex min-w-0 items-center gap-2">
         {Icon && (

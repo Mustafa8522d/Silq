@@ -30,6 +30,9 @@ pub struct UserStyleDefaults {
     /// Pre-recording `3 · 2 · 1` countdown toggle (default `true`).
     #[serde(default = "default_true")]
     pub countdown_enabled: bool,
+    /// Preferred UI language code (`"en"` | `"ar"` | `"de"` | `"fr"` | `"zh"` | `"hi"`).
+    #[serde(default = "default_language")]
+    pub language: String,
 }
 
 fn default_schema_version() -> u32 {
@@ -38,6 +41,10 @@ fn default_schema_version() -> u32 {
 
 fn default_true() -> bool {
     true
+}
+
+fn default_language() -> String {
+    "en".to_string()
 }
 
 impl Default for UserStyleDefaults {
@@ -51,6 +58,7 @@ impl Default for UserStyleDefaults {
             cursor: CursorSettings::default(),
             audio: AudioSettings::default(),
             countdown_enabled: true,
+            language: default_language(),
         }
     }
 }
@@ -68,6 +76,7 @@ impl UserStyleDefaults {
             cursor: project.cursor.clone(),
             audio: project.audio.clone(),
             countdown_enabled,
+            language: default_language(),
         }
     }
 

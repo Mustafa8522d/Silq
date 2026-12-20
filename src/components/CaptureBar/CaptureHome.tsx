@@ -12,9 +12,11 @@ import {
   Volume2,
 } from "lucide-react";
 import { getRecordingStatus } from "../../api/tauri";
+import { useI18n } from "../../i18n";
 import { formatMmSs } from "../../store/playbackEngine";
 import { useStudioStore } from "../../store/studioStore";
 import { FfmpegSetupCard } from "../ui/FfmpegSetupCard";
+import { LanguageSwitcher } from "../ui/LanguageSwitcher";
 import { SegmentedControl } from "../ui/SegmentedControl";
 import { StudioButton } from "../ui/StudioButton";
 import { StudioSwitch } from "../ui/StudioSwitch";
@@ -41,6 +43,7 @@ const isTauriRuntime = () =>
   typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
 
 export function CaptureHome() {
+  const { t } = useI18n();
   const {
     targets,
     loadingTargets,
@@ -117,7 +120,10 @@ export function CaptureHome() {
             <span className="h-2 w-2 rounded-full bg-[#DC2626]" />
             <span>Silq</span>
           </div>
-          <WindowControls />
+          <div className="flex items-center gap-1">
+            <LanguageSwitcher />
+            <WindowControls />
+          </div>
         </div>
 
         <div className="flex flex-1 items-center justify-center p-6">
@@ -129,7 +135,7 @@ export function CaptureHome() {
                   <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-[#DC2626]" />
                 </span>
 
-                <span className="font-mono-time text-[18px] font-medium tracking-[-0.02em] text-[#D8E2F0]">
+                <span dir="ltr" className="font-mono-time text-[18px] font-medium tracking-[-0.02em] text-[#D8E2F0]">
                   {formatMmSs(recordingStatus.elapsed_sec)}
                 </span>
 
@@ -137,10 +143,10 @@ export function CaptureHome() {
 
                 <div className="min-w-0">
                   <div className="truncate text-[12.5px] font-medium text-[#D8E2F0]">
-                    {recordingStatus.target_label ?? "Recording"}
+                    {recordingStatus.target_label ?? t("capture.recording")}
                   </div>
                   <div className="font-mono-time mt-0.5 text-[10.5px] text-[rgba(185,191,203,0.5)]">
-                    {recordingStatus.frames_encoded} frames · 60fps
+                    {t("capture.framesMeta", { count: recordingStatus.frames_encoded })}
                   </div>
                 </div>
               </div>
@@ -151,8 +157,8 @@ export function CaptureHome() {
                 onClick={() => void finishRecording()}
               >
                 <Square className="h-3 w-3 fill-current" strokeWidth={1.65} />
-                <span>Stop</span>
-                <kbd className="studio-keycap text-[#D8E2F0]">Ctrl+Shift+R</kbd>
+                <span>{t("capture.stop")}</span>
+                <kbd dir="ltr" className="studio-keycap text-[#D8E2F0]">Ctrl+Shift+R</kbd>
               </StudioButton>
             </div>
 
@@ -165,7 +171,7 @@ export function CaptureHome() {
                     }`}
                     strokeWidth={1.65}
                   />
-                  <span>System</span>
+                  <span>{t("capture.system")}</span>
                 </span>
                 <span className="inline-flex items-center gap-1.5">
                   <Mic
@@ -174,7 +180,7 @@ export function CaptureHome() {
                     }`}
                     strokeWidth={1.65}
                   />
-                  <span>Mic</span>
+                  <span>{t("capture.mic")}</span>
                 </span>
               </div>
 
@@ -187,9 +193,9 @@ export function CaptureHome() {
                 <span>
                   {excludeFromCapture
                     ? excludeApplied
-                      ? "Hidden from capture"
-                      : "Hide active"
-                    : "Visible in capture"}
+                      ? t("capture.hiddenFromCapture")
+                      : t("capture.hideActive")
+                    : t("capture.visibleInCapture")}
                 </span>
               </button>
             </div>
@@ -208,7 +214,7 @@ export function CaptureHome() {
       <header
         data-tauri-drag-region
         onDoubleClick={handleTitlebarDoubleClick}
-        className="flex h-9 shrink-0 items-center justify-between border-b border-[rgba(216,226,240,0.07)] bg-[#0A1631] pr-1.5 pl-3.5"
+        className="flex h-9 shrink-0 items-center justify-between border-b border-[rgba(216,226,240,0.07)] bg-[#0A1631] ps-3.5 pe-1.5"
       >
         <div
           data-tauri-drag-region
@@ -223,19 +229,22 @@ export function CaptureHome() {
           <span>Silq</span>
         </div>
 
-        <WindowControls />
+        <div className="flex items-center gap-1">
+          <LanguageSwitcher />
+          <WindowControls />
+        </div>
       </header>
 
       {/* Poised Compact Native Launcher */}
       <div className="flex flex-1 flex-col items-center justify-center overflow-y-auto px-6 py-8">
-        <div className="flex w-full max-w-[624px] flex-col gap-4">
+        <div className="flex w-full max-w-[640px] flex-col gap-4">
           <FfmpegSetupCard />
 
           {/* Single Clean Architectural Capture Surface */}
           <section className="studio-surface overflow-hidden rounded-[12px]">
             {/* Target Switcher Header */}
             <div className="flex items-center justify-between gap-3 border-b border-[rgba(216,226,240,0.07)] px-3.5 py-2.5">
-              <div className="w-[318px]">
+              <div className="w-[336px]">
                 <SegmentedControl
                   size="sm"
                   value={tab}
@@ -243,17 +252,17 @@ export function CaptureHome() {
                   options={[
                     {
                       value: "displays",
-                      label: `Displays (${displays.length})`,
+                      label: t("capture.displays", { count: displays.length }),
                       icon: Monitor,
                     },
                     {
                       value: "windows",
-                      label: `Windows (${windows.length})`,
+                      label: t("capture.windows", { count: windows.length }),
                       icon: AppWindow,
                     },
                     {
                       value: "region",
-                      label: "Region",
+                      label: t("capture.region"),
                       icon: Crop,
                     },
                   ]}
@@ -265,8 +274,8 @@ export function CaptureHome() {
                 size="icon"
                 disabled={loadingTargets}
                 onClick={() => void refreshTargets()}
-                title="Refresh targets"
-                aria-label="Refresh targets"
+                title={t("capture.refresh")}
+                aria-label={t("capture.refresh")}
               >
                 <RefreshCw
                   className={`h-[13.5px] w-[13.5px] ${loadingTargets ? "animate-spin" : ""}`}
@@ -293,7 +302,7 @@ export function CaptureHome() {
                             d.name
                           )
                         }
-                        className={`flex cursor-pointer items-center justify-between gap-3 rounded-[8px] px-3 py-2.5 text-left transition-colors duration-140 ${
+                        className={`flex cursor-pointer items-center justify-between gap-3 rounded-[8px] px-3 py-2.5 text-start transition-colors duration-140 ${
                           isSelected
                             ? "border border-[rgba(216,226,240,0.42)] bg-[#1B3A73]/55"
                             : "border border-transparent bg-[#0E1C3D]/75 hover:bg-[#14264F]/80"
@@ -311,7 +320,7 @@ export function CaptureHome() {
                               {d.name.split(" · ")[0]}
                             </span>
                           </div>
-                          <div className="font-mono-time mt-1 text-[10.5px] text-[rgba(185,191,203,0.58)]">
+                          <div dir="ltr" className="font-mono-time mt-1 text-[10.5px] text-[rgba(185,191,203,0.58)]">
                             {d.bounds.width}×{d.bounds.height} · {d.dpi_scale.toFixed(2)}×
                           </div>
                         </div>
@@ -325,7 +334,7 @@ export function CaptureHome() {
                   })}
                   {displays.length === 0 && (
                     <div className="col-span-full py-8 text-center text-[12px] text-[rgba(185,191,203,0.45)]">
-                      No displays detected
+                      {t("capture.noDisplays")}
                     </div>
                   )}
                 </div>
@@ -343,7 +352,7 @@ export function CaptureHome() {
                         onClick={() =>
                           selectTarget({ kind: "window", hwnd: w.hwnd }, w.title)
                         }
-                        className={`flex w-full cursor-pointer items-center justify-between gap-3 rounded-[7px] px-2.5 py-2 text-left transition-colors duration-140 ${
+                        className={`flex w-full cursor-pointer items-center justify-between gap-3 rounded-[7px] px-2.5 py-2 text-start transition-colors duration-140 ${
                           isSelected
                             ? "bg-[#1B3A73]/55 text-[#D8E2F0]"
                             : "hover:bg-[rgba(216,226,240,0.04)]"
@@ -353,7 +362,7 @@ export function CaptureHome() {
                           <div className="truncate text-[12px] font-medium text-[#D8E2F0]">
                             {w.title}
                           </div>
-                          <div className="font-mono-time text-[10.5px] text-[rgba(185,191,203,0.55)]">
+                          <div dir="ltr" className="font-mono-time text-[10.5px] text-[rgba(185,191,203,0.55)]">
                             {w.process_name} · {w.bounds.width}×{w.bounds.height}
                           </div>
                         </div>
@@ -367,7 +376,7 @@ export function CaptureHome() {
                   })}
                   {windows.length === 0 && (
                     <div className="py-8 text-center text-[12px] text-[rgba(185,191,203,0.45)]">
-                      No capturable windows
+                      {t("capture.noWindows")}
                     </div>
                   )}
                 </div>
@@ -382,11 +391,11 @@ export function CaptureHome() {
                             className="h-[14px] w-[14px] shrink-0 text-[#D8E2F0]"
                             strokeWidth={1.65}
                           />
-                          <span className="font-mono-time">
+                          <span dir="ltr" className="font-mono-time">
                             {selectedRegion.bounds.width} × {selectedRegion.bounds.height}
                           </span>
                         </div>
-                        <div className="font-mono-time mt-1 text-[10.5px] text-[rgba(185,191,203,0.58)]">
+                        <div dir="ltr" className="font-mono-time mt-1 text-[10.5px] text-[rgba(185,191,203,0.58)]">
                           {selectedRegion.display_name} · ({selectedRegion.bounds.x},{" "}
                           {selectedRegion.bounds.y}) · {selectedRegion.dpi_scale.toFixed(2)}×
                         </div>
@@ -394,10 +403,10 @@ export function CaptureHome() {
                     ) : (
                       <>
                         <div className="text-[12.5px] font-medium text-[#D8E2F0]">
-                          Custom screen region
+                          {t("capture.customRegion")}
                         </div>
                         <div className="mt-0.5 text-[11px] text-[rgba(185,191,203,0.55)]">
-                          Drag across any monitor · Shift 16:9 · Alt 1:1
+                          {t("capture.regionHint")}
                         </div>
                       </>
                     )}
@@ -412,7 +421,7 @@ export function CaptureHome() {
                           selectTarget(selectedRegion.target, selectedRegion.label)
                         }
                       >
-                        Use Region
+                        {t("capture.useRegion")}
                       </StudioButton>
                     )}
                     <StudioButton
@@ -421,7 +430,9 @@ export function CaptureHome() {
                       onClick={() => void launchRegionSelector()}
                     >
                       <Crop className="h-[13px] w-[13px]" strokeWidth={1.75} />
-                      <span>{selectedRegion ? "Reselect" : "Select Region"}</span>
+                      <span>
+                        {selectedRegion ? t("capture.reselect") : t("capture.selectRegion")}
+                      </span>
                     </StudioButton>
                   </div>
                 </div>
@@ -433,41 +444,41 @@ export function CaptureHome() {
               <div className="flex items-center gap-3">
                 <label className="flex cursor-pointer items-center gap-1.5 text-[12px] font-medium text-[#B9BFCB] hover:text-[#D8E2F0]">
                   <Volume2 className="h-[13.5px] w-[13.5px]" strokeWidth={1.65} />
-                  <span>System</span>
+                  <span>{t("capture.system")}</span>
                   <StudioSwitch
                     checked={captureSystemAudio}
                     onChange={toggleCaptureSystemAudio}
-                    ariaLabel="Capture system audio"
+                    ariaLabel={t("capture.system")}
                   />
                 </label>
 
                 <label className="flex cursor-pointer items-center gap-1.5 text-[12px] font-medium text-[#B9BFCB] hover:text-[#D8E2F0]">
                   <Mic className="h-[13.5px] w-[13.5px]" strokeWidth={1.65} />
-                  <span>Mic</span>
+                  <span>{t("capture.mic")}</span>
                   <StudioSwitch
                     checked={captureMicAudio}
                     onChange={toggleCaptureMicAudio}
-                    ariaLabel="Capture microphone"
+                    ariaLabel={t("capture.mic")}
                   />
                 </label>
 
                 <label
-                  title="Hide Silq from Windows Graphics Capture while recording"
+                  title={t("capture.hideTooltip")}
                   className="flex cursor-pointer items-center gap-1.5 text-[12px] font-medium text-[#B9BFCB] hover:text-[#D8E2F0]"
                 >
                   <EyeOff className="h-[13.5px] w-[13.5px]" strokeWidth={1.65} />
-                  <span>Hide</span>
+                  <span>{t("capture.hide")}</span>
                   <StudioSwitch
                     checked={excludeFromCapture}
                     onChange={() => void toggleExcludeFromCapture()}
-                    ariaLabel="Exclude Silq from capture"
+                    ariaLabel={t("capture.hide")}
                   />
                 </label>
 
                 <button
                   type="button"
                   onClick={() => void toggleCountdownEnabled()}
-                  title="Pre-recording 3-2-1 countdown (Esc cancels)"
+                  title={t("capture.countdownTooltip")}
                   className={`font-mono-time inline-flex h-[24px] cursor-pointer items-center gap-1 rounded-[6px] border px-2 text-[11px] font-medium transition-colors duration-140 ${
                     countdownEnabled
                       ? "border-[rgba(216,226,240,0.22)] bg-[#1B3A73]/65 text-[#D8E2F0]"
@@ -475,7 +486,7 @@ export function CaptureHome() {
                   }`}
                 >
                   <Timer className="h-3 w-3" strokeWidth={1.7} />
-                  <span>{countdownEnabled ? "3s" : "Off"}</span>
+                  <span>{countdownEnabled ? "3s" : t("common.off")}</span>
                 </button>
               </div>
 
@@ -490,8 +501,8 @@ export function CaptureHome() {
                 onClick={() => void beginRecording()}
               >
                 <span className="h-2 w-2 rounded-full bg-[#D8E2F0]" />
-                <span>{countdownActive ? "Starting…" : "Record"}</span>
-                <kbd className="studio-keycap text-[#D8E2F0]">Ctrl+Shift+R</kbd>
+                <span>{countdownActive ? t("capture.starting") : t("capture.record")}</span>
+                <kbd dir="ltr" className="studio-keycap text-[#D8E2F0]">Ctrl+Shift+R</kbd>
               </StudioButton>
             </div>
           </section>
@@ -501,7 +512,7 @@ export function CaptureHome() {
             <section className="px-0.5">
               <div className="mb-1.5 flex items-center justify-between px-1">
                 <span className="text-[11px] font-medium uppercase tracking-[0.08em] text-[rgba(185,191,203,0.45)]">
-                  Recent
+                  {t("capture.recent")}
                 </span>
                 <span className="font-mono-time text-[10.5px] text-[rgba(185,191,203,0.45)]">
                   {recentProjects.length}
@@ -514,14 +525,17 @@ export function CaptureHome() {
                     key={item.project_dir}
                     type="button"
                     onClick={() => void openProject(item.project_dir)}
-                    className="flex w-full cursor-pointer items-center justify-between gap-4 px-3.5 py-2 text-left transition-colors duration-140 first:rounded-t-[10px] last:rounded-b-[10px] hover:bg-[rgba(216,226,240,0.04)]"
+                    className="flex w-full cursor-pointer items-center justify-between gap-4 px-3.5 py-2 text-start transition-colors duration-140 first:rounded-t-[10px] last:rounded-b-[10px] hover:bg-[rgba(216,226,240,0.04)]"
                   >
-                    <span className="truncate text-[12px] font-medium text-[#D8E2F0]">
+                    <span dir="auto" className="truncate text-[12px] font-medium text-[#D8E2F0]">
                       {item.name}
                     </span>
-                    <span className="font-mono-time shrink-0 text-[11px] text-[rgba(185,191,203,0.58)]">
-                      {formatMmSs(item.duration_sec)} · {formatAspectLabel(item.aspect_ratio)} ·{" "}
-                      {item.zoom_count}z
+                    <span dir="ltr" className="font-mono-time shrink-0 text-[11px] text-[rgba(185,191,203,0.58)]">
+                      {formatMmSs(item.duration_sec)} ·{" "}
+                      {item.aspect_ratio === "native"
+                        ? t("common.native")
+                        : formatAspectLabel(item.aspect_ratio)}{" "}
+                      · {item.zoom_count}z
                     </span>
                   </button>
                 ))}

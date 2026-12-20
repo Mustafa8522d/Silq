@@ -5,6 +5,7 @@ import {
   confirmRegionSelection,
   getVirtualScreenBounds,
 } from "../../api/tauri";
+import { useI18n } from "../../i18n";
 import type { CaptureBounds } from "../../types/capture";
 
 type AspectLock = "free" | "16:9" | "1:1" | "9:16";
@@ -24,13 +25,6 @@ interface Rect {
   w: number;
   h: number;
 }
-
-const ASPECT_OPTIONS: { value: AspectLock; label: string }[] = [
-  { value: "free", label: "Free" },
-  { value: "16:9", label: "16:9" },
-  { value: "1:1", label: "1:1" },
-  { value: "9:16", label: "9:16" },
-];
 
 function aspectRatioFor(lock: AspectLock): number | null {
   switch (lock) {
@@ -114,6 +108,7 @@ function parseInitialVirtualBounds(): CaptureBounds {
 }
 
 export function RegionSelectorOverlay() {
+  const { t, isRtl } = useI18n();
   const [virtualBounds, setVirtualBounds] = useState<CaptureBounds>(
     parseInitialVirtualBounds
   );
@@ -344,8 +339,16 @@ export function RegionSelectorOverlay() {
       ? Math.max(16, Math.min(window.innerWidth - 360, rect.x + rect.w / 2 - 172))
       : 0;
 
+  const aspectOptions: { value: AspectLock; label: string }[] = [
+    { value: "free", label: t("overlay.free") },
+    { value: "16:9", label: "16:9" },
+    { value: "1:1", label: "1:1" },
+    { value: "9:16", label: "9:16" },
+  ];
+
   return (
     <div
+      dir="ltr"
       onPointerDown={onBackdropPointerDown}
       onPointerMove={onPointerMove}
       onPointerUp={onPointerUp}
@@ -381,19 +384,20 @@ export function RegionSelectorOverlay() {
       {/* Initial quiet prompt before first drag */}
       {!hasValidRect && (
         <div
+          dir={isRtl ? "rtl" : "ltr"}
           onPointerDown={(e) => e.stopPropagation()}
           className="fixed top-7 left-1/2 -translate-x-1/2 flex items-center gap-3 rounded-[10px] border border-[rgba(216,226,240,0.14)] bg-[#0A1631]/92 px-3.5 py-2 text-[12px] text-[#D8E2F0] shadow-[0_14px_36px_rgba(2,6,16,0.65)] backdrop-blur-md"
         >
-          <span className="font-medium">Drag to select capture region</span>
+          <span className="font-medium">{t("overlay.dragRegion")}</span>
           <span className="h-3.5 w-px bg-[rgba(216,226,240,0.12)]" />
           <span className="font-mono-time text-[11px] text-[#B9BFCB]">
-            Shift 16:9 · Alt 1:1 · Esc cancel
+            {t("overlay.regionKeys")}
           </span>
           <button
             type="button"
             onClick={handleCancel}
-            className="ml-1 inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-[6px] text-[#B9BFCB] transition-colors hover:bg-[rgba(216,226,240,0.08)] hover:text-[#D8E2F0]"
-            aria-label="Cancel region selection"
+            className="ms-1 inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-[6px] text-[#B9BFCB] transition-colors hover:bg-[rgba(216,226,240,0.08)] hover:text-[#D8E2F0]"
+            aria-label={t("common.cancel")}
           >
             <X className="h-3.5 w-3.5" strokeWidth={1.75} />
           </button>
@@ -449,7 +453,7 @@ export function RegionSelectorOverlay() {
             className="fixed flex items-center gap-1.5 rounded-[10px] border border-[rgba(216,226,240,0.14)] bg-[#0A1631]/94 p-1.5 shadow-[0_14px_38px_rgba(2,6,16,0.68)] backdrop-blur-md"
           >
             <div className="flex items-center rounded-[7px] bg-[#050B18] p-[2px]">
-              {ASPECT_OPTIONS.map((opt) => {
+              {aspectOptions.map((opt) => {
                 const active = effectiveLock === opt.value;
                 return (
                   <button
@@ -476,7 +480,7 @@ export function RegionSelectorOverlay() {
               className="inline-flex h-7 cursor-pointer items-center gap-1 rounded-[7px] px-2.5 text-[11.5px] font-medium text-[#B9BFCB] transition-colors duration-140 hover:bg-[rgba(216,226,240,0.08)] hover:text-[#D8E2F0]"
             >
               <X className="h-3.5 w-3.5" strokeWidth={1.7} />
-              <span>Cancel</span>
+              <span>{t("common.cancel")}</span>
             </button>
 
             <button
@@ -486,7 +490,7 @@ export function RegionSelectorOverlay() {
               className="inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-[7px] bg-[#D8E2F0] px-3 text-[11.5px] font-semibold text-[#0A1631] transition-colors duration-140 hover:bg-[#E7EEF8] disabled:opacity-50"
             >
               <Check className="h-3.5 w-3.5" strokeWidth={2.2} />
-              <span>Confirm</span>
+              <span>{t("common.confirm")}</span>
             </button>
           </div>
 

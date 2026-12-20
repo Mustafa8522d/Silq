@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Download, Terminal, X } from "lucide-react";
+import { useI18n } from "../../i18n";
 import { useStudioStore } from "../../store/studioStore";
 import { StudioButton } from "./StudioButton";
 
@@ -12,6 +13,7 @@ interface FfmpegSetupCardProps {
  * Renders NOTHING when FFmpeg is already detected.
  */
 export function FfmpegSetupCard({ compact = false }: FfmpegSetupCardProps) {
+  const { t } = useI18n();
   const ffmpegStatus = useStudioStore((s) => s.ffmpegStatus);
   const ffmpegInstalling = useStudioStore((s) => s.ffmpegInstalling);
   const ffmpegInstallProgress = useStudioStore((s) => s.ffmpegInstallProgress);
@@ -37,7 +39,7 @@ export function FfmpegSetupCard({ compact = false }: FfmpegSetupCardProps) {
         <div className="space-y-2.5">
           <div className="flex items-center justify-between gap-2 text-[12px]">
             <span className="truncate font-medium text-[#D8E2F0]">
-              {ffmpegInstallProgress?.detail ?? "Preparing FFmpeg download…"}
+              {ffmpegInstallProgress?.detail ?? t("ffmpeg.preparing")}
             </span>
             <div className="flex shrink-0 items-center gap-2">
               <span className="font-mono-time text-[11px] text-[#B9BFCB]">
@@ -46,7 +48,7 @@ export function FfmpegSetupCard({ compact = false }: FfmpegSetupCardProps) {
               <button
                 type="button"
                 onClick={() => void cancelFfmpegInstall()}
-                title="Cancel FFmpeg download"
+                title={t("ffmpeg.cancelDownload")}
                 className="inline-flex h-5 w-5 cursor-pointer items-center justify-center rounded-[5px] text-[#B9BFCB] transition-colors hover:bg-[rgba(216,226,240,0.08)] hover:text-[#D8E2F0]"
               >
                 <X className="h-3 w-3" strokeWidth={1.75} />
@@ -54,7 +56,7 @@ export function FfmpegSetupCard({ compact = false }: FfmpegSetupCardProps) {
             </div>
           </div>
 
-          <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#050B18]">
+          <div dir="ltr" className="h-1.5 w-full overflow-hidden rounded-full bg-[#050B18]">
             <div
               className="h-full rounded-full transition-all duration-140"
               style={{
@@ -70,10 +72,10 @@ export function FfmpegSetupCard({ compact = false }: FfmpegSetupCardProps) {
           <div className="flex flex-wrap items-center justify-between gap-2.5">
             <div className="min-w-0">
               <div className="text-[12px] font-medium text-[#D8E2F0]">
-                FFmpeg required for recording &amp; export
+                {t("ffmpeg.required")}
               </div>
               <div className="mt-0.5 text-[11px] text-[rgba(185,191,203,0.62)]">
-                Installs privately to AppData\Local\Silq\bin
+                {t("ffmpeg.installLocation")}
               </div>
             </div>
 
@@ -83,7 +85,7 @@ export function FfmpegSetupCard({ compact = false }: FfmpegSetupCardProps) {
               onClick={() => void installFfmpegAutomatically()}
             >
               <Download className="h-[13px] w-[13px]" strokeWidth={1.85} />
-              <span>Install FFmpeg Automatically</span>
+              <span>{t("ffmpeg.installAuto")}</span>
             </StudioButton>
           </div>
 
@@ -100,10 +102,15 @@ export function FfmpegSetupCard({ compact = false }: FfmpegSetupCardProps) {
               className="inline-flex cursor-pointer items-center gap-1.5 text-[11px] text-[rgba(185,191,203,0.58)] transition-colors hover:text-[#D8E2F0]"
             >
               <Terminal className="h-3 w-3" strokeWidth={1.65} />
-              <span>{showManual ? "Hide manual install" : "Manual install"}</span>
+              <span>
+                {showManual ? t("ffmpeg.hideManual") : t("ffmpeg.manualInstall")}
+              </span>
             </button>
             {showManual && (
-              <code className="font-mono-time rounded-[5px] bg-[#050B18] px-2 py-0.5 text-[10.5px] text-[#B9BFCB]">
+              <code
+                dir="ltr"
+                className="font-mono-time rounded-[5px] bg-[#050B18] px-2 py-0.5 text-[10.5px] text-[#B9BFCB]"
+              >
                 winget install Gyan.FFmpeg
               </code>
             )}

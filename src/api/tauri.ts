@@ -102,11 +102,13 @@ export async function loadDefaultSettings(): Promise<UserStyleDefaults> {
 
 export async function saveDefaultSettings(
   project: ProjectSettings,
-  countdownEnabled?: boolean
+  countdownEnabled?: boolean,
+  language?: string
 ): Promise<UserStyleDefaults> {
   return invoke<UserStyleDefaults>("save_default_settings", {
     project,
     countdownEnabled: countdownEnabled ?? null,
+    language: language ?? null,
   });
 }
 
@@ -118,6 +120,12 @@ export async function setCountdownDefault(
   enabled: boolean
 ): Promise<UserStyleDefaults> {
   return invoke<UserStyleDefaults>("set_countdown_default", { enabled });
+}
+
+export async function setLanguageDefault(
+  language: string
+): Promise<UserStyleDefaults> {
+  return invoke<UserStyleDefaults>("set_language_default", { language });
 }
 
 export async function setExcludeFromCapture(enabled: boolean): Promise<boolean> {

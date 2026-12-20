@@ -12,6 +12,7 @@ import {
   Trash2,
   ZoomIn,
 } from "lucide-react";
+import { useI18n } from "../../i18n";
 import { formatTimecode, playbackEngine } from "../../store/playbackEngine";
 import { useStudioStore } from "../../store/studioStore";
 import type { ZoomSegment } from "../../types/project";
@@ -37,6 +38,7 @@ const MIN_ZOOM_DUR = 0.35;
 const MIN_TRIM_DUR = 0.25;
 
 export function Timeline() {
+  const { t } = useI18n();
   const loaded = useStudioStore((s) => s.loaded);
   const selectedZoomId = useStudioStore((s) => s.selectedZoomId);
   const setSelectedZoomId = useStudioStore((s) => s.setSelectedZoomId);
@@ -231,15 +233,16 @@ export function Timeline() {
               playbackEngine.pause();
               playbackEngine.seek(trimIn);
             }}
-            title="Jump to Trim In"
+            title={t("timeline.jumpTrimIn")}
           >
             <SkipBack className="h-[14px] w-[14px]" strokeWidth={1.65} />
           </StudioButton>
 
           <button
             type="button"
+            dir="ltr"
             onClick={() => playbackEngine.togglePlay()}
-            title="Play / Pause (Space)"
+            title={t("timeline.playPause")}
             className="inline-flex h-[26px] w-[26px] cursor-pointer items-center justify-center rounded-full bg-[#D8E2F0] text-[#0A1631] transition-colors duration-140 hover:bg-[#E7EEF8]"
           >
             {isPlaying ? (
@@ -249,7 +252,10 @@ export function Timeline() {
             )}
           </button>
 
-          <div className="font-mono-time ml-1 flex items-center gap-1.5 text-[11px]">
+          <div
+            dir="ltr"
+            className="font-mono-time ms-1 flex items-center gap-1.5 text-[11px]"
+          >
             <span ref={timecodeRef} className="text-[#D8E2F0]">
               {formatTimecode(playbackEngine.getCurrentTime())}
             </span>
@@ -303,8 +309,8 @@ export function Timeline() {
                 onClick={toggleSelectedZoomFollowCursor}
                 title={
                   selectedZoom.follow_cursor
-                    ? "Following cursor (click to lock target)"
-                    : "Locked to aimed target (click to follow cursor)"
+                    ? t("timeline.followTooltip")
+                    : t("timeline.lockedTooltip")
                 }
                 className={`inline-flex h-[22px] cursor-pointer items-center gap-1 rounded-[5px] px-1.5 text-[10.5px] font-medium transition-colors duration-140 ${
                   selectedZoom.follow_cursor
@@ -315,12 +321,12 @@ export function Timeline() {
                 {selectedZoom.follow_cursor ? (
                   <>
                     <Navigation className="h-2.5 w-2.5" strokeWidth={1.75} />
-                    <span>Follow</span>
+                    <span>{t("timeline.follow")}</span>
                   </>
                 ) : (
                   <>
                     <Lock className="h-2.5 w-2.5" strokeWidth={1.75} />
-                    <span>Locked</span>
+                    <span>{t("timeline.locked")}</span>
                   </>
                 )}
               </button>
@@ -329,18 +335,18 @@ export function Timeline() {
                 <button
                   type="button"
                   onClick={resetSelectedZoomTarget}
-                  title="Reset zoom aim"
+                  title={t("timeline.resetAim")}
                   className="inline-flex h-[22px] cursor-pointer items-center gap-1 rounded-[5px] px-1.5 text-[10.5px] font-medium text-[#B9BFCB] transition-colors duration-140 hover:bg-[rgba(216,226,240,0.06)] hover:text-[#D8E2F0]"
                 >
                   <RotateCcw className="h-2.5 w-2.5" strokeWidth={1.75} />
-                  <span>Reset</span>
+                  <span>{t("common.reset")}</span>
                 </button>
               )}
 
               <button
                 type="button"
                 onClick={() => deleteZoomSegment(selectedZoom.id)}
-                title="Delete Zoom (Del)"
+                title={t("timeline.deleteZoom")}
                 className="inline-flex h-[22px] w-[22px] cursor-pointer items-center justify-center rounded-[5px] text-[#B9BFCB]/70 transition-colors duration-140 hover:bg-[#DC2626]/20 hover:text-[#FCA5A5]"
               >
                 <Trash2 className="h-[13px] w-[13px]" strokeWidth={1.65} />
@@ -357,13 +363,15 @@ export function Timeline() {
             onClick={() => void toggleSpeedUpDeadAir()}
             title={
               hasSpeedUp
-                ? `Speeding up ${speedSegments.length} pause(s) (-${savedSeconds.toFixed(1)}s)`
-                : "Speed up idle pauses (> 2.5s) by 2.5×"
+                ? t("timeline.speedPausesActive", { sec: savedSeconds.toFixed(1) })
+                : t("timeline.speedPausesTooltip")
             }
           >
             <FastForward className="h-[13px] w-[13px]" strokeWidth={1.65} />
             <span className="hidden xl:inline">
-              {hasSpeedUp ? `2.5× (-${savedSeconds.toFixed(1)}s)` : "2.5× Pauses"}
+              {hasSpeedUp
+                ? t("timeline.speedPausesActive", { sec: savedSeconds.toFixed(1) })
+                : t("timeline.speedPauses")}
             </span>
           </StudioButton>
 
@@ -371,10 +379,10 @@ export function Timeline() {
             variant="ghost"
             size="xs"
             onClick={() => void applyTrimSilence()}
-            title="Trim leading & trailing silence"
+            title={t("timeline.trimSilenceTooltip")}
           >
             <Scissors className="h-[13px] w-[13px]" strokeWidth={1.65} />
-            <span className="hidden 2xl:inline">Trim Silence</span>
+            <span className="hidden 2xl:inline">{t("timeline.trimSilence")}</span>
           </StudioButton>
 
           <StudioButton
@@ -383,13 +391,13 @@ export function Timeline() {
             onClick={() => addManualZoomAt(playbackEngine.getCurrentTime())}
           >
             <Plus className="h-3 w-3" strokeWidth={1.85} />
-            <span>Zoom</span>
+            <span>{t("timeline.addZoom")}</span>
           </StudioButton>
         </div>
       </div>
 
-      {/* Track Area */}
-      <div className="relative flex-1 px-3.5 py-2">
+      {/* Track Area — always LTR so time axis, trim handles, and playhead stay left-to-right */}
+      <div dir="ltr" className="relative flex-1 px-3.5 py-2">
         <div
           ref={trackAreaRef}
           onPointerMove={handlePointerMove}
@@ -465,7 +473,7 @@ export function Timeline() {
             <div
               onPointerDown={(e) => startDrag(e, { kind: "trim-in" })}
               style={{ left: pct(trimIn) }}
-              title="Trim In (I)"
+              title={t("timeline.trimIn")}
               className="absolute inset-y-0 z-10 flex w-[7px] -translate-x-1/2 cursor-ew-resize items-center justify-center rounded-[3px] bg-[#D8E2F0] transition-colors hover:bg-white"
             >
               <span className="h-3 w-[1.5px] rounded-full bg-[#0A1631]/65" />
@@ -474,7 +482,7 @@ export function Timeline() {
             <div
               onPointerDown={(e) => startDrag(e, { kind: "trim-out" })}
               style={{ left: pct(trimOut) }}
-              title="Trim Out (O)"
+              title={t("timeline.trimOut")}
               className="absolute inset-y-0 z-10 flex w-[7px] -translate-x-1/2 cursor-ew-resize items-center justify-center rounded-[3px] bg-[#D8E2F0] transition-colors hover:bg-white"
             >
               <span className="h-3 w-[1.5px] rounded-full bg-[#0A1631]/65" />

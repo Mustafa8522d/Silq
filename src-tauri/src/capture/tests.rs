@@ -582,6 +582,7 @@ fn user_defaults_atomic_roundtrip_reset_and_new_session_inheritance() {
     assert_eq!(initial, UserStyleDefaults::default());
     assert!(initial.countdown_enabled);
     assert!(!initial.audio.zoom_sfx_enabled);
+    assert_eq!(initial.language, "en");
 
     // Customize project style and save as defaults atomically
     let mut custom = ProjectSettings::default();
@@ -597,7 +598,8 @@ fn user_defaults_atomic_roundtrip_reset_and_new_session_inheritance() {
     custom.audio.zoom_sfx_enabled = true;
     custom.audio.zoom_sfx_volume = 0.24;
 
-    let saved_defaults = UserStyleDefaults::from_project(&custom, false);
+    let mut saved_defaults = UserStyleDefaults::from_project(&custom, false);
+    saved_defaults.language = "ar".into();
     save_user_defaults_at(&path, &saved_defaults).expect("atomic save defaults.json");
     assert!(path.is_file());
     assert!(!path.with_extension("json.tmp").exists(), "Temp file must be cleaned up");
@@ -606,6 +608,7 @@ fn user_defaults_atomic_roundtrip_reset_and_new_session_inheritance() {
     assert_eq!(reloaded, saved_defaults);
     assert!(!reloaded.countdown_enabled);
     assert!(reloaded.audio.zoom_sfx_enabled);
+    assert_eq!(reloaded.language, "ar");
 
     // New recording session inherits all saved style preferences + runs Auto-Zoom with custom zoom depth
     let events = RecordingEvents {
@@ -636,6 +639,7 @@ fn user_defaults_atomic_roundtrip_reset_and_new_session_inheritance() {
     let reset = reset_user_defaults_at(&path).expect("reset defaults");
     assert!(!path.exists());
     assert_eq!(reset, UserStyleDefaults::default());
+    assert_eq!(reset.language, "en");
     assert_eq!(load_user_defaults_at(&path), UserStyleDefaults::default());
 
     let _ = std::fs::remove_dir_all(&dir);

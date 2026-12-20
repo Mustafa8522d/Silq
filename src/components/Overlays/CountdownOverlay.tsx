@@ -1,8 +1,10 @@
 import { useEffect, useState } from "react";
 import { listen } from "@tauri-apps/api/event";
+import { useI18n } from "../../i18n";
 import { COUNTDOWN_TICK_EVENT, type CountdownTick } from "../../types/capture";
 
 export function CountdownOverlay() {
+  const { t } = useI18n();
   const [tick, setTick] = useState<CountdownTick>({ remaining: 3, total: 3 });
 
   useEffect(() => {
@@ -66,7 +68,7 @@ export function CountdownOverlay() {
         </span>
 
         <span className="font-mono-time mt-1.5 text-[10px] tracking-[0.06em] text-[rgba(185,191,203,0.58)] uppercase">
-          Esc cancel
+          {t("overlay.escCancel")}
         </span>
       </div>
     </div>
