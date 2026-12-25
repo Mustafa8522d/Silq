@@ -25,13 +25,13 @@
 
 <p>
   <a href="https://github.com/Mustafa8522d/Silq/releases/latest/download/Silq-Setup-x64.exe">
-    <img src="docs/media/download-windows.svg" alt="تحميل لنظام Windows (مثبّت 4.3 MB)" height="46" />
+    <img src="docs/media/download-windows.svg" alt="تحميل لنظام Windows (مثبّت 4.2 MB)" height="46" />
   </a>
 </p>
 
 <p dir="rtl">
-  مجاني ومفتوح المصدر (MIT) &middot; أصلي لـ Windows 10/11 x64 &middot; مثبّت 4.3 MB<br />
-  <a href="https://github.com/Mustafa8522d/Silq/releases/latest/download/Silq-Portable-x64.zip">نسخة محمولة ZIP (5.9 MB)</a>
+  مجاني ومفتوح المصدر (MIT) &middot; أصلي لـ Windows 10/11 x64 &middot; مثبّت 4.2 MB<br />
+  <a href="https://github.com/Mustafa8522d/Silq/releases/latest/download/Silq-Portable-x64.zip">نسخة محمولة ZIP (5.8 MB)</a>
   &middot;
   <a href="https://github.com/Mustafa8522d/Silq/releases/latest">ملاحظات الإصدار وبصمات التحقق</a>
   &middot;
@@ -73,7 +73,7 @@
 
 | المجال | التفاصيل |
 | :--- | :--- |
-| **حجم الملف التنفيذي** | ملف `silq.exe` مستقل بحجم `16.0 MB`‏ (Rust + Tauri v2 مع LTO وتجريد الرموز)؛ نسخة محمولة ZIP بحجم `5.9 MB`، مثبّت NSIS `.exe` بحجم `4.3 MB`، وحزمة `.msi` بحجم `6.0 MB`. |
+| **حجم الملف التنفيذي** | ملف `silq.exe` مستقل بحجم `16.1 MB`‏ (Rust + Tauri v2 مع LTO وتجريد الرموز)؛ نسخة محمولة ZIP بحجم `5.8 MB`، مثبّت NSIS `.exe` بحجم `4.2 MB`، وحزمة `.msi` بحجم `5.9 MB`. |
 | **محرك التصيير** | مظلّل موحّد بين `wgpu` WGSL (`composite.wgsl`) للتصدير وWebGL2 (`composite.frag.glsl`) للمعاينة بسرعة 60fps بتخطيط ذاكرة واحد `256` بايت، مع اكتشاف تلقائي لـ NVENC / AMF / QSV. |
 | **الحركة والسلاسة** | نوابض تحليلية مغلقة بتردد `240 Hz`، استباق `200 ms` للتكبير التلقائي، مؤشر متجهي بمرشّح 1-Euro وCatmull-Rom، وضبابية حركة اتجاهية وشعاعية بـ 11 عينة تتوقف أسفل `0.75 px` لبقاء النصوص حادة. |
 | **الصوت** | مؤثرات نقرات PCM بدقة `48 kHz` بـ Rust (`Tactile` و`Sharp` و`Deep` أو ملف WAV مخصص)، وصوت حفيف تكبير اختياري، ومزامنة صوت النظام والميكروفون عبر WASAPI. |
@@ -85,14 +85,14 @@
 
 يتطلب **Windows 10 (إصدار 2004 فأحدث) أو Windows 11 (x64)**.
 
-### التنزيل المباشر (v0.1.1)
+### التنزيل المباشر (v0.1.2)
 
 | الحزمة | الحجم | رابط مباشر |
 | :--- | :--- | :--- |
-| **مثبّت Windows (NSIS `.exe`)** | `4.3 MB` | [`Silq_0.1.1_x64-setup.exe`](https://github.com/Mustafa8522d/Silq/releases/download/v0.1.1/Silq_0.1.1_x64-setup.exe) |
-| **نسخة محمولة ZIP (دون تثبيت)** | `5.9 MB` | [`silq-v0.1.1-windows-x64-portable.zip`](https://github.com/Mustafa8522d/Silq/releases/download/v0.1.1/silq-v0.1.1-windows-x64-portable.zip) |
-| **مثبّت Windows (`.msi`)** | `6.0 MB` | [`Silq_0.1.1_x64_en-US.msi`](https://github.com/Mustafa8522d/Silq/releases/download/v0.1.1/Silq_0.1.1_x64_en-US.msi) |
-| **بصمات SHA-256** | `463 B` | [`SHA256SUMS.txt`](https://github.com/Mustafa8522d/Silq/releases/download/v0.1.1/SHA256SUMS.txt) |
+| **مثبّت Windows (NSIS `.exe`)** | `4.2 MB` | [`Silq_0.1.2_x64-setup.exe`](https://github.com/Mustafa8522d/Silq/releases/download/v0.1.2/Silq_0.1.2_x64-setup.exe) |
+| **نسخة محمولة ZIP (دون تثبيت)** | `5.8 MB` | [`silq-v0.1.2-windows-x64-portable.zip`](https://github.com/Mustafa8522d/Silq/releases/download/v0.1.2/silq-v0.1.2-windows-x64-portable.zip) |
+| **مثبّت Windows (`.msi`)** | `5.9 MB` | [`Silq_0.1.2_x64_en-US.msi`](https://github.com/Mustafa8522d/Silq/releases/download/v0.1.2/Silq_0.1.2_x64_en-US.msi) |
+| **بصمات SHA-256** | `463 B` | [`SHA256SUMS.txt`](https://github.com/Mustafa8522d/Silq/releases/download/v0.1.2/SHA256SUMS.txt) |
 
 **عند التشغيل الأول:**
 1. شغّل المثبّت (أو فك ضغط الأرشيف المحمول وشغّل `silq.exe`).
