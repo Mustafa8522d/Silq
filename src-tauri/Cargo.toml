@@ -1,6 +1,6 @@
 [package]
 name = "silq"
-version = "0.1.1"
+version = "0.1.2"
 description = "Silq — Local-first, GPU-accelerated Windows screen recorder and motion studio"
 authors = ["Silq Contributors"]
 license = "MIT"

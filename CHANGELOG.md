@@ -2,6 +2,13 @@
 
 All notable changes to Silq are documented here.
 
+## v0.1.2
+
+- Redesigned Capture Home with monitor previews, plain scaling percentages, a single-row audio/countdown/hide control bar, readable recent recordings, and an Open Recordings Folder button.
+- Redesigned the Studio Editor, Inspector, and Timeline with higher text contrast, a keyboard shortcuts dialog (`?`), always-labeled timeline tools (`Speed Up Pauses`, `Trim Silence`, `Add Zoom`), labeled `Video` and `Auto-Zoom` tracks, wider trim handles, and a drag-to-refocus zoom hint on the canvas.
+- Redesigned the Export dialog with descriptive format cards (`MP4 Video`, `GitHub GIF`, `Animated WebP`), readable export summary, and a native Windows `Choose Folder` dialog.
+- Updated translations across English, Arabic, German, French, Simplified Chinese, and Hindi.
+
 ## v0.1.1
 
 - Added in-app UI translations for English, Arabic, German, French, Simplified Chinese, and Hindi with a header language switcher saved in `%LOCALAPPDATA%\Silq\defaults.json`.
