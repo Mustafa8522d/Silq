@@ -25,13 +25,13 @@
 
 <p>
   <a href="https://github.com/Mustafa8522d/Silq/releases/latest/download/Silq-Setup-x64.exe">
-    <img src="docs/media/download-windows.svg" alt="下载 Windows 安装包 (4.3 MB)" height="46" />
+    <img src="docs/media/download-windows.svg" alt="下载 Windows 安装包 (4.2 MB)" height="46" />
   </a>
 </p>
 
 <p>
-  免费开源 (MIT) &middot; 原生 Windows 10/11 x64 &middot; 4.3 MB 安装包<br />
-  <a href="https://github.com/Mustafa8522d/Silq/releases/latest/download/Silq-Portable-x64.zip">绿色便携版 ZIP (5.9 MB)</a>
+  免费开源 (MIT) &middot; 原生 Windows 10/11 x64 &middot; 4.2 MB 安装包<br />
+  <a href="https://github.com/Mustafa8522d/Silq/releases/latest/download/Silq-Portable-x64.zip">绿色便携版 ZIP (5.8 MB)</a>
   &middot;
   <a href="https://github.com/Mustafa8522d/Silq/releases/latest">发布说明与校验和</a>
   &middot;
@@ -71,7 +71,7 @@
 
 | 模块 | 规格详情 |
 | :--- | :--- |
-| **体积轻量** | 独立可执行文件 `silq.exe` 仅 `16.0 MB`（Rust + Tauri v2，thin LTO，stripped）；便携 ZIP `5.9 MB`，NSIS `.exe` 安装包 `4.3 MB`，`.msi` 安装包 `6.0 MB`。 |
+| **体积轻量** | 独立可执行文件 `silq.exe` 仅 `16.1 MB`（Rust + Tauri v2，thin LTO，stripped）；便携 ZIP `5.8 MB`，NSIS `.exe` 安装包 `4.2 MB`，`.msi` 安装包 `5.9 MB`。 |
 | **渲染引擎** | 离线导出 `wgpu` WGSL（`composite.wgsl`）与 60fps WebGL2 实时预览（`composite.frag.glsl`）共享同一 256 字节 Uniform 内存布局，自动识别 NVENC / AMF / QSV 硬件编码。 |
 | **运动物理** | 240 Hz 闭式解析弹簧、200 ms 自动缩放前瞻预判、1-Euro + Catmull-Rom 矢量光标，以及 11 采样方向+径向运动模糊（低于 `0.75 px` 自动关闭以保证静态文字绝对锐利）。 |
 | **音频引擎** | 48 kHz 纯 Rust PCM 点击拟音（`Tactile`、`Sharp`、`Deep` 或自定义 WAV）、可选缩放气流声，以及 WASAPI 系统声音与麦克风同步录制。 |
@@ -83,14 +83,14 @@
 
 需要 **Windows 10 (2004+) 或 Windows 11 (x64)**。
 
-### 直接下载 (v0.1.1)
+### 直接下载 (v0.1.2)
 
 | 安装包类型 | 大小 | 直接下载 |
 | :--- | :--- | :--- |
-| **Windows 安装程序 (NSIS `.exe`)** | `4.3 MB` | [`Silq_0.1.1_x64-setup.exe`](https://github.com/Mustafa8522d/Silq/releases/download/v0.1.1/Silq_0.1.1_x64-setup.exe) |
-| **便携版 ZIP（免安装）** | `5.9 MB` | [`silq-v0.1.1-windows-x64-portable.zip`](https://github.com/Mustafa8522d/Silq/releases/download/v0.1.1/silq-v0.1.1-windows-x64-portable.zip) |
-| **Windows 安装程序 (`.msi`)** | `6.0 MB` | [`Silq_0.1.1_x64_en-US.msi`](https://github.com/Mustafa8522d/Silq/releases/download/v0.1.1/Silq_0.1.1_x64_en-US.msi) |
-| **SHA-256 校验和** | `463 B` | [`SHA256SUMS.txt`](https://github.com/Mustafa8522d/Silq/releases/download/v0.1.1/SHA256SUMS.txt) |
+| **Windows 安装程序 (NSIS `.exe`)** | `4.2 MB` | [`Silq_0.1.2_x64-setup.exe`](https://github.com/Mustafa8522d/Silq/releases/download/v0.1.2/Silq_0.1.2_x64-setup.exe) |
+| **便携版 ZIP（免安装）** | `5.8 MB` | [`silq-v0.1.2-windows-x64-portable.zip`](https://github.com/Mustafa8522d/Silq/releases/download/v0.1.2/silq-v0.1.2-windows-x64-portable.zip) |
+| **Windows 安装程序 (`.msi`)** | `5.9 MB` | [`Silq_0.1.2_x64_en-US.msi`](https://github.com/Mustafa8522d/Silq/releases/download/v0.1.2/Silq_0.1.2_x64_en-US.msi) |
+| **SHA-256 校验和** | `463 B` | [`SHA256SUMS.txt`](https://github.com/Mustafa8522d/Silq/releases/download/v0.1.2/SHA256SUMS.txt) |
 
 **首次启动：**
 1. 运行安装程序（或解压便携版 ZIP 并直接启动 `silq.exe`）。
