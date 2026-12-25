@@ -78,7 +78,7 @@ function SectionHeading({
 }) {
   return (
     <div
-      className={`${inline ? "" : "mb-2.5"} text-[11px] font-medium uppercase tracking-[0.08em] text-[rgba(185,191,203,0.45)]`}
+      className={`${inline ? "" : "mb-2.5"} text-[11px] font-semibold uppercase tracking-[0.07em] text-[rgba(185,191,203,0.65)]`}
     >
       {children}
     </div>
@@ -184,9 +184,9 @@ export function Inspector() {
   ] as const;
 
   return (
-    <aside className="flex w-[268px] shrink-0 flex-col border-s border-[rgba(216,226,240,0.07)] bg-[#0A1631]">
+    <aside className="flex w-[292px] shrink-0 flex-col border-s border-[rgba(216,226,240,0.09)] bg-[#0A1631]">
       {/* Compact 4-Tab Switcher */}
-      <div className="border-b border-[rgba(216,226,240,0.07)] px-3 py-2.5">
+      <div className="border-b border-[rgba(216,226,240,0.09)] px-3.5 py-3">
         <SegmentedControl
           stacked
           value={inspectorTab}
@@ -353,7 +353,10 @@ export function Inspector() {
         {inspectorTab === "motion" && (
           <>
             <div>
-              <SectionHeading>{t("inspector.springCurve")}</SectionHeading>
+              <SectionHeading inline>{t("inspector.cameraFeel")}</SectionHeading>
+              <p className="mt-1 mb-2.5 text-[11.5px] text-[#B9BFCB]">
+                {t("inspector.cameraFeelDesc")}
+              </p>
               <SegmentedControl
                 size="sm"
                 value={project.motion.preset}
@@ -650,6 +653,7 @@ export function Inspector() {
               />
               <StudioToggleRow
                 label={t("inspector.keystrokeHud")}
+                description={t("inspector.keystrokeHudDesc")}
                 icon={Keyboard}
                 checked={project.cursor.show_keystroke_hud ?? true}
                 onToggle={() =>
@@ -788,34 +792,33 @@ export function Inspector() {
         )}
       </div>
 
-      {/* Quiet Persistent User Defaults Footer */}
-      <div className="flex shrink-0 items-center justify-between border-t border-[rgba(216,226,240,0.07)] px-3.5 py-2">
+      {/* Persistent User Defaults Footer */}
+      <div className="flex shrink-0 items-center justify-between border-t border-[rgba(216,226,240,0.09)] px-4 py-2.5">
         <button
           type="button"
           onClick={() => void handleSaveAsDefault()}
-          className="inline-flex h-6 cursor-pointer items-center gap-1.5 rounded-[6px] px-2 text-[11px] font-medium text-[#B9BFCB] transition-colors duration-140 hover:bg-[rgba(216,226,240,0.06)] hover:text-[#D8E2F0]"
+          className="inline-flex h-[30px] cursor-pointer items-center gap-1.5 rounded-md border border-[rgba(216,226,240,0.12)] bg-[#0E1C3D] px-2.5 text-[11.5px] font-medium text-[#D8E2F0] transition-colors duration-140 hover:bg-[#14264F]"
           title={t("inspector.saveDefaultTooltip")}
         >
           {savedDefaultFlash ? (
             <>
-              <Check className="h-3 w-3 text-[#D8E2F0]" strokeWidth={2.1} />
-              <span className="text-[#D8E2F0]">{t("common.saved")}</span>
+              <Check className="h-3.5 w-3.5 text-[#D8E2F0]" strokeWidth={2.1} />
+              <span>{t("common.saved")}</span>
             </>
           ) : (
             <span>{t("inspector.saveDefault")}</span>
           )}
         </button>
 
-        <StudioButton
-          variant="ghost"
-          size="icon"
+        <button
+          type="button"
           onClick={() => void resetStyleToFactoryDefaults()}
           title={t("inspector.resetDefaultTooltip")}
-          aria-label={t("inspector.resetDefaultTooltip")}
-          className="h-6 w-6"
+          className="inline-flex h-[30px] cursor-pointer items-center gap-1.5 rounded-md px-2.5 text-[11.5px] font-medium text-[#B9BFCB] transition-colors duration-140 hover:bg-[rgba(216,226,240,0.07)] hover:text-[#D8E2F0]"
         >
-          <RotateCcw className="h-[12.5px] w-[12.5px]" strokeWidth={1.65} />
-        </StudioButton>
+          <RotateCcw className="h-3.5 w-3.5" strokeWidth={1.65} />
+          <span>{t("common.reset")}</span>
+        </button>
       </div>
     </aside>
   );

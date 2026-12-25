@@ -230,3 +230,11 @@ export async function readZoomSfxBytes(
 export async function pickClickSfxFile(): Promise<string | null> {
   return invoke<string | null>("pick_click_sfx_file");
 }
+
+export async function pickExportFolder(): Promise<string | null> {
+  return invoke<string | null>("pick_export_folder");
+}
+
+export async function openRecordingsFolder(): Promise<void> {
+  return invoke<void>("open_recordings_folder");
+}

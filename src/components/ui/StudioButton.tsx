@@ -17,24 +17,24 @@ interface StudioButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 
 const VARIANT_CLASSES: Record<StudioButtonVariant, string> = {
   primary:
-    "bg-[#D8E2F0] text-[#0A1631] font-medium border border-[rgba(255,255,255,0.35)] hover:bg-[#E7EEF8]",
+    "bg-[#D8E2F0] text-[#0A1631] font-semibold border border-[rgba(255,255,255,0.35)] hover:bg-[#E7EEF8]",
   sapphire:
-    "bg-[#1B3A73] text-[#D8E2F0] font-medium border border-[rgba(216,226,240,0.14)] hover:bg-[#244B91]",
+    "bg-[#1B3A73] text-[#D8E2F0] font-medium border border-[rgba(216,226,240,0.18)] hover:bg-[#244B91]",
   surface:
-    "bg-[#0E1C3D] text-[#D8E2F0] font-medium border border-[rgba(216,226,240,0.08)] hover:bg-[#14264F] hover:border-[rgba(216,226,240,0.14)]",
+    "bg-[#0E1C3D] text-[#D8E2F0] font-medium border border-[rgba(216,226,240,0.11)] hover:bg-[#14264F] hover:border-[rgba(216,226,240,0.20)]",
   ghost:
-    "bg-transparent text-[#B9BFCB] font-medium border border-transparent hover:bg-[rgba(216,226,240,0.06)] hover:text-[#D8E2F0]",
+    "bg-transparent text-[#B9BFCB] font-medium border border-transparent hover:bg-[rgba(216,226,240,0.07)] hover:text-[#D8E2F0]",
   record:
-    "bg-[#DC2626] text-[#D8E2F0] font-medium border border-[rgba(255,255,255,0.14)] hover:bg-[#B91C1C]",
+    "bg-[#B91C1C] text-white font-semibold border border-[rgba(255,255,255,0.18)] shadow-[0_6px_18px_rgba(185,28,28,0.32)] hover:bg-[#991B1B]",
   "danger-subtle":
-    "bg-[#DC2626]/14 text-[#FCA5A5] font-medium border border-[#DC2626]/28 hover:bg-[#DC2626]/22 hover:text-[#D8E2F0]",
+    "bg-[#DC2626]/14 text-[#FCA5A5] font-medium border border-[#DC2626]/30 hover:bg-[#DC2626]/24 hover:text-[#D8E2F0]",
 };
 
 const SIZE_CLASSES: Record<StudioButtonSize, string> = {
-  icon: "h-[26px] w-[26px] p-0 rounded-[6px]",
-  xs: "h-[26px] px-2 text-[11.5px] rounded-[6px] gap-1.5",
-  sm: "h-[28px] px-2.5 text-[12px] rounded-[7px] gap-1.5",
-  md: "h-[32px] px-3.5 text-[12px] rounded-[8px] gap-2",
+  icon: "h-[30px] w-[30px] p-0 rounded-[7px]",
+  xs: "h-[30px] px-2.5 text-[12px] rounded-[7px] gap-1.5",
+  sm: "h-[32px] px-3 text-[12px] rounded-[8px] gap-1.5",
+  md: "h-[38px] px-4 text-[12.5px] rounded-[9px] gap-2",
 };
 
 export function StudioButton({

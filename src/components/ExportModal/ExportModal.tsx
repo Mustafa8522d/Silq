@@ -13,6 +13,7 @@ import {
   cancelExport,
   copyFileToClipboard,
   defaultExportPath,
+  pickExportFolder,
   revealInExplorer,
   startExport,
 } from "../../api/tauri";
@@ -56,6 +57,12 @@ function shortEncoderLabel(raw: string): string {
   return raw;
 }
 
+function extractFilename(fullPath: string, fallbackExt: string): string {
+  const parts = fullPath.split(/[\\/]/);
+  const last = parts[parts.length - 1];
+  return last && last.trim().length > 0 ? last : `silq-export.${fallbackExt}`;
+}
+
 export function ExportModal() {
   const { t } = useI18n();
   const loaded = useStudioStore((s) => s.loaded);
@@ -84,9 +91,11 @@ export function ExportModal() {
       return;
     }
     let cancelled = false;
-    const isTauri = typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
+    const isTauri =
+      typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
     if (!isTauri) {
-      const ext = format === "mp4" ? "mp4" : format === "github_gif" ? "gif" : "webp";
+      const ext =
+        format === "mp4" ? "mp4" : format === "github_gif" ? "gif" : "webp";
       setOutputPath(`C:\\Users\\Studio\\Videos\\Silq\\product-launch-demo.${ext}`);
       return;
     }
@@ -101,7 +110,8 @@ export function ExportModal() {
   }, [loaded?.project.name, format]);
 
   useEffect(() => {
-    const isTauri = typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
+    const isTauri =
+      typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
     if (!isTauri) {
       return;
     }
@@ -119,6 +129,27 @@ export function ExportModal() {
   if (!loaded) {
     return null;
   }
+
+  const handleChooseFolder = async () => {
+    const isTauri =
+      typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
+    if (!isTauri) {
+      return;
+    }
+    try {
+      const folder = await pickExportFolder();
+      if (!folder) {
+        return;
+      }
+      const ext =
+        format === "mp4" ? "mp4" : format === "github_gif" ? "gif" : "webp";
+      const fileName = extractFilename(outputPath, ext);
+      const trimmedFolder = folder.replace(/[\\/]+$/, "");
+      setOutputPath(`${trimmedFolder}\\${fileName}`);
+    } catch (err) {
+      setError(String(err));
+    }
+  };
 
   const handleStartExport = async () => {
     if (!outputPath.trim() || exporting) {
@@ -199,17 +230,39 @@ export function ExportModal() {
     (loaded.project.audio?.zoom_sfx_enabled ?? false) &&
     (loaded.project.audio?.zoom_sfx_volume ?? 0.2) > 0.01;
 
-  const formatOptions = [
-    { value: "mp4" as ExportFormat, label: t("export.format.mp4") },
-    { value: "github_gif" as ExportFormat, label: t("export.format.gif") },
-    { value: "webp" as ExportFormat, label: t("export.format.webp") },
-  ] as const;
+  const formatCards: readonly {
+    value: ExportFormat;
+    title: string;
+    desc: string;
+  }[] = [
+    {
+      value: "mp4",
+      title: t("export.mp4Title"),
+      desc: t("export.mp4Desc"),
+    },
+    {
+      value: "github_gif",
+      title: t("export.format.gif"),
+      desc: t("export.gifDesc"),
+    },
+    {
+      value: "webp",
+      title: t("export.webpTitle"),
+      desc: t("export.webpDesc"),
+    },
+  ];
 
   const resOptions = [
     { value: "source" as ExportResolution, label: t("export.res.source") },
     { value: "1080p" as ExportResolution, label: "1080p" },
     { value: "4k" as ExportResolution, label: "4K" },
   ] as const;
+
+  const encoderShort = ffmpegStatus?.available
+    ? shortEncoderLabel(ffmpegStatus.detected_encoder)
+    : null;
+  const isHwEncoder =
+    encoderShort !== null && encoderShort !== "x264";
 
   return (
     <div
@@ -222,19 +275,18 @@ export function ExportModal() {
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="studio-surface w-full max-w-[436px] rounded-[12px] p-5"
+        className="w-full max-w-[520px] rounded-2xl border border-[rgba(216,226,240,0.16)] bg-[#0A1631] p-6 shadow-[0_28px_80px_rgba(2,6,16,0.85)]"
       >
-        <div className="mb-4 flex items-center justify-between gap-3">
-          <div className="flex items-center gap-2">
-            <h2 className="text-[13.5px] font-medium tracking-[-0.015em] text-[#D8E2F0]">
-              {t("export.title")}
+        <div className="mb-5 flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5">
+            <h2 className="text-[15px] font-semibold tracking-[-0.015em] text-[#D8E2F0]">
+              {t("export.titleFull")}
             </h2>
-            {ffmpegStatus?.available && (
-              <span
-                dir="ltr"
-                className="font-mono-time text-[10.5px] text-[rgba(185,191,203,0.5)]"
-              >
-                {shortEncoderLabel(ffmpegStatus.detected_encoder)}
+            {encoderShort && (
+              <span className="font-mono-time rounded-md border border-[rgba(216,226,240,0.14)] bg-[#0E1C3D] px-2 py-0.5 text-[10.5px] font-medium text-[#B9BFCB]">
+                {isHwEncoder
+                  ? t("export.hardwareBadge", { encoder: encoderShort })
+                  : encoderShort}
               </span>
             )}
           </div>
@@ -245,7 +297,7 @@ export function ExportModal() {
             onClick={() => setExportModalOpen(false)}
             aria-label={t("window.close")}
           >
-            <X className="h-[14px] w-[14px]" strokeWidth={1.65} />
+            <X className="h-4 w-4" strokeWidth={1.75} />
           </StudioButton>
         </div>
 
@@ -253,27 +305,32 @@ export function ExportModal() {
           <FfmpegSetupCard compact />
 
           {error && (
-            <div className="rounded-[8px] border border-[#DC2626]/35 bg-[#DC2626]/12 px-3 py-2 text-[11.5px] text-[#FCA5A5]">
+            <div className="rounded-lg border border-[#DC2626]/35 bg-[#DC2626]/12 px-3 py-2 text-[12px] text-[#FCA5A5]">
               {error}
             </div>
           )}
 
           {result ? (
-            <div className="space-y-3.5">
-              <div className="border-y border-[rgba(216,226,240,0.07)] py-3">
+            <div className="space-y-4">
+              <div className="rounded-xl border border-[rgba(216,226,240,0.10)] bg-[#050B18]/75 p-4">
                 <div className="flex items-center justify-between">
-                  <span className="inline-flex items-center gap-1.5 text-[12px] font-medium text-[#D8E2F0]">
-                    <Check className="h-3.5 w-3.5 text-[#D8E2F0]" strokeWidth={2} />
+                  <span className="inline-flex items-center gap-2 text-[13px] font-semibold text-[#D8E2F0]">
+                    <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[#1B3A73] text-[#D8E2F0]">
+                      <Check className="h-3 w-3" strokeWidth={2.5} />
+                    </span>
                     {t("export.complete")}
                   </span>
-                  <span dir="ltr" className="font-mono-time text-[12px] text-[#D8E2F0]">
+                  <span
+                    dir="ltr"
+                    className="font-mono-time text-[12.5px] font-semibold text-[#D8E2F0]"
+                  >
                     {formatBytes(result.file_size_bytes)}
                   </span>
                 </div>
 
                 <div
                   dir="ltr"
-                  className="font-mono-time mt-2 flex flex-wrap items-center gap-1.5 text-[10.5px] text-[rgba(185,191,203,0.62)]"
+                  className="font-mono-time mt-2.5 flex flex-wrap items-center gap-1.5 text-[11px] text-[#B9BFCB]"
                 >
                   <span>
                     {result.width}×{result.height}
@@ -284,19 +341,21 @@ export function ExportModal() {
                   <span>{result.duration_sec.toFixed(2)}s</span>
                   <span>·</span>
                   <span>
-                    {t("export.renderElapsed", { sec: result.elapsed_sec.toFixed(1) })}
+                    {t("export.renderElapsed", {
+                      sec: result.elapsed_sec.toFixed(1),
+                    })}
                   </span>
                 </div>
 
                 <div
                   dir="ltr"
-                  className="font-mono-time mt-2 truncate text-[10.5px] text-[rgba(185,191,203,0.5)]"
+                  className="font-mono-time mt-2 truncate text-[11px] text-[rgba(185,191,203,0.65)]"
                 >
                   {result.output_path}
                 </div>
               </div>
 
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2.5">
                 <StudioButton
                   variant="primary"
                   size="md"
@@ -305,13 +364,13 @@ export function ExportModal() {
                 >
                   {copiedToast ? (
                     <>
-                      <Check className="h-3.5 w-3.5" strokeWidth={2} />
+                      <Check className="h-4 w-4" strokeWidth={2.2} />
                       <span>{t("export.copied")}</span>
                     </>
                   ) : (
                     <>
-                      <ClipboardCopy className="h-[14px] w-[14px]" strokeWidth={1.7} />
-                      <span>{t("export.copyFile")}</span>
+                      <ClipboardCopy className="h-4 w-4" strokeWidth={1.75} />
+                      <span>{t("export.copyFileHint")}</span>
                     </>
                   )}
                 </StudioButton>
@@ -321,14 +380,14 @@ export function ExportModal() {
                   size="md"
                   onClick={() => void handleReveal()}
                 >
-                  <FolderOpen className="h-[14px] w-[14px]" strokeWidth={1.65} />
-                  <span>{t("export.reveal")}</span>
+                  <FolderOpen className="h-4 w-4" strokeWidth={1.65} />
+                  <span>{t("export.revealInFolder")}</span>
                 </StudioButton>
               </div>
 
               <StudioButton
                 variant="ghost"
-                size="xs"
+                size="sm"
                 onClick={() => {
                   setResult(null);
                   setProgress(null);
@@ -339,21 +398,24 @@ export function ExportModal() {
               </StudioButton>
             </div>
           ) : exporting ? (
-            <div className="space-y-3.5 py-1">
-              <div className="space-y-2 border-y border-[rgba(216,226,240,0.07)] py-3.5">
-                <div className="flex items-center justify-between text-[12px]">
-                  <span className="truncate text-[#D8E2F0]">
+            <div className="space-y-4 py-1">
+              <div className="space-y-2.5 rounded-xl border border-[rgba(216,226,240,0.09)] bg-[#050B18]/75 p-4">
+                <div className="flex items-center justify-between text-[12.5px]">
+                  <span className="truncate font-medium text-[#D8E2F0]">
                     {progress?.detail ?? t("export.preparing")}
                   </span>
                   <span
                     dir="ltr"
-                    className="font-mono-time ms-3 text-[11.5px] text-[#D8E2F0]"
+                    className="font-mono-time ms-3 text-[12px] font-semibold text-[#D8E2F0]"
                   >
                     {Math.round(progress?.percent ?? 0)}%
                   </span>
                 </div>
 
-                <div dir="ltr" className="h-1.5 w-full overflow-hidden rounded-full bg-[#050B18]">
+                <div
+                  dir="ltr"
+                  className="h-2 w-full overflow-hidden rounded-full bg-[#0A1631]"
+                >
                   <div
                     className="h-full rounded-full transition-all duration-140"
                     style={{
@@ -366,7 +428,7 @@ export function ExportModal() {
 
                 <div
                   dir="ltr"
-                  className="font-mono-time flex items-center justify-between text-[10.5px] text-[rgba(185,191,203,0.55)]"
+                  className="font-mono-time flex items-center justify-between text-[11px] text-[rgba(185,191,203,0.68)]"
                 >
                   <span>
                     {progress?.current_frame ?? 0} / {progress?.total_frames ?? 0}
@@ -390,17 +452,46 @@ export function ExportModal() {
             </div>
           ) : (
             <>
-              <SegmentedControl
-                size="sm"
-                value={format}
-                onChange={setFormat}
-                options={formatOptions}
-              />
+              {/* 3 Descriptive Format Cards */}
+              <div>
+                <div className="mb-2 text-[11px] font-semibold uppercase tracking-[0.07em] text-[rgba(185,191,203,0.65)]">
+                  {t("export.format")}
+                </div>
+                <div className="grid grid-cols-3 gap-2.5">
+                  {formatCards.map((card) => {
+                    const active = format === card.value;
+                    return (
+                      <button
+                        key={card.value}
+                        type="button"
+                        onClick={() => setFormat(card.value)}
+                        className={`flex cursor-pointer flex-col items-start rounded-xl border p-3 text-start transition-colors duration-140 ${
+                          active
+                            ? "border-[#D8E2F0]/60 bg-[#1B3A73]/55"
+                            : "border-[rgba(216,226,240,0.09)] bg-[#0E1C3D]/65 hover:border-[rgba(216,226,240,0.22)] hover:bg-[#14264F]/75"
+                        }`}
+                      >
+                        <div className="flex w-full items-center justify-between gap-1">
+                          <span className="text-[12.5px] font-semibold text-[#D8E2F0]">
+                            {card.title}
+                          </span>
+                          {active && (
+                            <span className="h-2 w-2 shrink-0 rounded-full bg-[#D8E2F0]" />
+                          )}
+                        </div>
+                        <span className="mt-1 text-[11px] leading-snug text-[#B9BFCB]">
+                          {card.desc}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
 
               {format === "mp4" && (
-                <div className="grid grid-cols-[1.35fr_1fr] gap-2.5">
+                <div className="grid grid-cols-[1.4fr_1fr] gap-3">
                   <div className="space-y-1.5">
-                    <div className="text-[11px] font-medium uppercase tracking-[0.08em] text-[rgba(185,191,203,0.45)]">
+                    <div className="text-[11px] font-semibold uppercase tracking-[0.07em] text-[rgba(185,191,203,0.65)]">
                       {t("export.resolution")}
                     </div>
                     <SegmentedControl
@@ -414,8 +505,8 @@ export function ExportModal() {
                   </div>
 
                   <div className="space-y-1.5">
-                    <div className="text-[11px] font-medium uppercase tracking-[0.08em] text-[rgba(185,191,203,0.45)]">
-                      {t("export.rate")}
+                    <div className="text-[11px] font-semibold uppercase tracking-[0.07em] text-[rgba(185,191,203,0.65)]">
+                      {t("export.frameRate")}
                     </div>
                     <SegmentedControl
                       size="sm"
@@ -430,15 +521,15 @@ export function ExportModal() {
               )}
 
               {format === "github_gif" && (
-                <div className="font-mono-time border-y border-[rgba(216,226,240,0.07)] py-2.5 text-[11px] text-[#B9BFCB]">
+                <div className="rounded-xl border border-[rgba(216,226,240,0.09)] bg-[#050B18]/70 px-3.5 py-2.5 text-[11.5px] text-[#B9BFCB]">
                   {t("export.gifNote")}
                 </div>
               )}
 
               {format === "webp" && (
                 <div className="space-y-1.5">
-                  <div className="text-[11px] font-medium uppercase tracking-[0.08em] text-[rgba(185,191,203,0.45)]">
-                    {t("export.rate")}
+                  <div className="text-[11px] font-semibold uppercase tracking-[0.07em] text-[rgba(185,191,203,0.65)]">
+                    {t("export.frameRate")}
                   </div>
                   <SegmentedControl
                     size="sm"
@@ -451,13 +542,35 @@ export function ExportModal() {
                 </div>
               )}
 
-              <div className="flex items-center justify-between border-y border-[rgba(216,226,240,0.07)] py-2 text-[11.5px]">
-                <span className="text-[#B9BFCB]">{t("export.duration")}</span>
-                <span dir="ltr" className="font-mono-time text-[#D8E2F0]">
-                  {trimmedDur.toFixed(2)}s · {loaded.project.zoom_segments.length}z
-                  {format === "mp4" && clickSfxOn ? ` · ${t("export.clickSfxTag")}` : ""}
-                  {format === "mp4" && zoomSfxOn ? ` · ${t("export.whooshTag")}` : ""}
-                </span>
+              {/* Friendly Human-Readable Export Summary Strip */}
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[rgba(216,226,240,0.09)] bg-[#050B18]/75 px-3.5 py-2.5 text-[12px]">
+                <div className="flex flex-wrap items-center gap-2 text-[#D8E2F0]">
+                  <span className="font-mono-time">
+                    {t("export.trimmedMeta", { sec: trimmedDur.toFixed(2) })}
+                  </span>
+                  <span className="text-[rgba(185,191,203,0.5)]">·</span>
+                  <span>
+                    {t("export.zoomKeyframes", {
+                      count: loaded.project.zoom_segments.length,
+                    })}
+                  </span>
+                  {format === "mp4" && clickSfxOn && (
+                    <>
+                      <span className="text-[rgba(185,191,203,0.5)]">·</span>
+                      <span className="text-[#B9BFCB]">
+                        {t("export.clickSoundOn")}
+                      </span>
+                    </>
+                  )}
+                  {format === "mp4" && zoomSfxOn && (
+                    <>
+                      <span className="text-[rgba(185,191,203,0.5)]">·</span>
+                      <span className="text-[#B9BFCB]">
+                        {t("export.whooshOn")}
+                      </span>
+                    </>
+                  )}
+                </div>
               </div>
 
               {format === "mp4" &&
@@ -482,38 +595,66 @@ export function ExportModal() {
                   </div>
                 )}
 
+              {/* Save Location + Native Choose Folder Button */}
               <div className="space-y-1.5">
-                <div className="text-[11px] font-medium uppercase tracking-[0.08em] text-[rgba(185,191,203,0.45)]">
-                  {t("export.output")}
+                <div className="text-[11px] font-semibold uppercase tracking-[0.07em] text-[rgba(185,191,203,0.65)]">
+                  {t("export.saveLocation")}
                 </div>
-                <input
-                  type="text"
-                  dir="ltr"
-                  value={outputPath}
-                  onChange={(e) => setOutputPath(e.target.value)}
-                  className="font-mono-time studio-recessed w-full rounded-[7px] px-2.5 py-1.5 text-[11px] text-[#D8E2F0] outline-none transition-colors focus:border-[#244B91]"
-                />
+                <div className="flex items-center gap-2">
+                  <input
+                    type="text"
+                    dir="ltr"
+                    value={outputPath}
+                    onChange={(e) => setOutputPath(e.target.value)}
+                    className="font-mono-time studio-recessed flex-1 rounded-lg px-3 py-2 text-[11.5px] text-[#D8E2F0] outline-none transition-colors focus:border-[#244B91]"
+                  />
+                  <StudioButton
+                    variant="surface"
+                    size="sm"
+                    onClick={() => void handleChooseFolder()}
+                    className="h-[34px] shrink-0"
+                  >
+                    <FolderOpen className="h-3.5 w-3.5 text-[#B9BFCB]" strokeWidth={1.65} />
+                    <span>{t("export.chooseFolder")}</span>
+                  </StudioButton>
+                </div>
               </div>
 
-              <StudioButton
-                variant="primary"
-                size="md"
-                disabled={
-                  !outputPath.trim() ||
-                  (ffmpegStatus !== null && !ffmpegStatus.available)
-                }
-                onClick={() => void handleStartExport()}
-                className="h-9 w-full"
-              >
-                <Download className="h-[14px] w-[14px]" strokeWidth={1.85} />
-                <span>
-                  {format === "mp4"
-                    ? t("export.actionMp4", { fps: mp4Fps })
-                    : format === "github_gif"
-                      ? t("export.actionGif")
-                      : t("export.actionWebp", { fps: webpFps })}
-                </span>
-              </StudioButton>
+              {/* Primary Export CTA + Post-Export Workflow Hint */}
+              <div className="space-y-2.5 pt-1">
+                <StudioButton
+                  variant="primary"
+                  size="md"
+                  disabled={
+                    !outputPath.trim() ||
+                    (ffmpegStatus !== null && !ffmpegStatus.available)
+                  }
+                  onClick={() => void handleStartExport()}
+                  className="h-10 w-full rounded-xl text-[13px]"
+                >
+                  <Download className="h-4 w-4" strokeWidth={2} />
+                  <span>
+                    {format === "mp4"
+                      ? t("export.actionMp4", { fps: mp4Fps })
+                      : format === "github_gif"
+                        ? t("export.actionGif")
+                        : t("export.actionWebp", { fps: webpFps })}
+                  </span>
+                </StudioButton>
+
+                <div className="flex flex-wrap items-center justify-center gap-2.5 text-[11.5px] text-[rgba(185,191,203,0.65)]">
+                  <span>{t("export.afterExport")}</span>
+                  <span className="inline-flex items-center gap-1 text-[#B9BFCB]">
+                    <ClipboardCopy className="h-3 w-3" strokeWidth={1.75} />
+                    {t("export.copyFileHint")}
+                  </span>
+                  <span>·</span>
+                  <span className="inline-flex items-center gap-1 text-[#B9BFCB]">
+                    <FolderOpen className="h-3 w-3" strokeWidth={1.75} />
+                    {t("export.revealInFolder")}
+                  </span>
+                </div>
+              </div>
             </>
           )}
         </div>

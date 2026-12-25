@@ -54,7 +54,7 @@ function resolveDisplayFocus(
 }
 
 export function PreviewStage() {
-  const { t } = useI18n();
+  const { t, isRtl } = useI18n();
   const loaded = useStudioStore((s) => s.loaded);
   const selectedZoomId = useStudioStore((s) => s.selectedZoomId);
   const compareRaw = useStudioStore((s) => s.compareRaw);
@@ -538,7 +538,7 @@ export function PreviewStage() {
       ) : (
         <div
           dir="ltr"
-          className="relative overflow-hidden rounded-[8px] border border-[rgba(216,226,240,0.09)] shadow-[0_20px_60px_rgba(2,6,16,0.75)]"
+          className="relative overflow-hidden rounded-xl border border-[rgba(216,226,240,0.12)] shadow-[0_24px_70px_rgba(2,6,16,0.8)]"
           style={{ width: canvasCssSize.w, height: canvasCssSize.h }}
         >
           <canvas
@@ -579,13 +579,15 @@ export function PreviewStage() {
             <span className="pointer-events-none absolute right-1 h-[1.5px] w-2 rounded-full bg-[#D8E2F0] shadow-[0_0_2px_#050B18]" />
             {/* Center dot */}
             <span className="pointer-events-none h-[5px] w-[5px] rounded-full bg-[#D8E2F0] ring-2 ring-[#0A1631]" />
-            {/* Live coordinate pill while dragging */}
-            <span
-              ref={reticleCoordRef}
-              className={`font-mono-time pointer-events-none absolute -top-7 left-1/2 -translate-x-1/2 rounded-[6px] border border-[rgba(216,226,240,0.22)] bg-[#0A1631]/92 px-1.5 py-0.5 text-[10px] whitespace-nowrap text-[#D8E2F0] shadow-md backdrop-blur-md transition-opacity ${
-                draggingAim ? "opacity-100" : "opacity-0"
-              }`}
-            />
+            {/* Always-visible quiet helper pill below reticle (per Stitch redesign) */}
+            <div
+              dir={isRtl ? "rtl" : "ltr"}
+              className="pointer-events-none absolute top-[50px] left-1/2 flex -translate-x-1/2 items-center gap-1.5 rounded-md border border-[rgba(216,226,240,0.22)] bg-[#0A1631]/94 px-2 py-0.5 text-[10.5px] font-medium whitespace-nowrap text-[#D8E2F0] shadow-md backdrop-blur-md"
+            >
+              <span dir="ltr" ref={reticleCoordRef} className="font-mono-time text-[#D8E2F0]" />
+              <span className="text-[rgba(185,191,203,0.55)]">·</span>
+              <span className="text-[#B9BFCB]">{t("editor.dragToRefocus")}</span>
+            </div>
           </div>
 
           {/* Studio Keystroke Shortcut HUD (Live Preview 1:1 with Export) */}

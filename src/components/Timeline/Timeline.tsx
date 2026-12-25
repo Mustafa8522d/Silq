@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import {
   FastForward,
+  Film,
   Lock,
   Navigation,
   Pause,
@@ -221,10 +222,15 @@ export function Timeline() {
     ticks.push(Math.min(duration, t));
   }
 
+  const trimmedSec = Math.max(0.1, trimOut - trimIn);
+  const showDoubleClickCue = !loaded.project.zoom_segments.some(
+    (seg) => seg.end_sec / duration > 0.78
+  );
+
   return (
-    <section className="relative flex h-[152px] shrink-0 flex-col border-t border-[rgba(216,226,240,0.07)] bg-[#0A1631] select-none">
-      {/* Compact 38px Transport Bar */}
-      <div className="flex h-[38px] items-center justify-between gap-3 border-b border-[rgba(216,226,240,0.07)] px-3.5">
+    <section className="relative flex h-[180px] shrink-0 flex-col border-t border-[rgba(216,226,240,0.09)] bg-[#0A1631] select-none">
+      {/* 44px Timeline Toolbar */}
+      <div className="flex h-[44px] items-center justify-between gap-3 border-b border-[rgba(216,226,240,0.09)] px-4">
         <div className="flex items-center gap-2">
           <StudioButton
             variant="ghost"
@@ -235,7 +241,7 @@ export function Timeline() {
             }}
             title={t("timeline.jumpTrimIn")}
           >
-            <SkipBack className="h-[14px] w-[14px]" strokeWidth={1.65} />
+            <SkipBack className="h-[15px] w-[15px]" strokeWidth={1.7} />
           </StudioButton>
 
           <button
@@ -243,33 +249,39 @@ export function Timeline() {
             dir="ltr"
             onClick={() => playbackEngine.togglePlay()}
             title={t("timeline.playPause")}
-            className="inline-flex h-[26px] w-[26px] cursor-pointer items-center justify-center rounded-full bg-[#D8E2F0] text-[#0A1631] transition-colors duration-140 hover:bg-[#E7EEF8]"
+            className="inline-flex h-[30px] w-[30px] cursor-pointer items-center justify-center rounded-full bg-[#D8E2F0] text-[#0A1631] transition-colors duration-140 hover:bg-[#E7EEF8]"
           >
             {isPlaying ? (
-              <Pause className="h-3 w-3 fill-current" strokeWidth={1.65} />
+              <Pause className="h-3.5 w-3.5 fill-current" strokeWidth={1.65} />
             ) : (
-              <Play className="ml-0.5 h-3 w-3 fill-current" strokeWidth={1.65} />
+              <Play className="ml-0.5 h-3.5 w-3.5 fill-current" strokeWidth={1.65} />
             )}
           </button>
 
           <div
             dir="ltr"
-            className="font-mono-time ms-1 flex items-center gap-1.5 text-[11px]"
+            className="font-mono-time ms-1 flex items-center gap-1.5 text-[12px]"
           >
-            <span ref={timecodeRef} className="text-[#D8E2F0]">
+            <span ref={timecodeRef} className="font-medium text-[#D8E2F0]">
               {formatTimecode(playbackEngine.getCurrentTime())}
             </span>
-            <span className="text-[rgba(185,191,203,0.3)]">/</span>
-            <span className="text-[rgba(185,191,203,0.62)]">{formatTimecode(duration)}</span>
+            <span className="text-[rgba(185,191,203,0.45)]">/</span>
+            <span className="text-[#B9BFCB]">{formatTimecode(duration)}</span>
           </div>
+          <span className="font-mono-time ms-1 hidden rounded bg-[#0E1C3D] px-1.5 py-0.5 text-[10.5px] text-[#B9BFCB] lg:inline">
+            {t("timeline.trimmedSummary", { sec: trimmedSec.toFixed(2) })}
+          </span>
         </div>
 
         {/* Center Selected-Zoom Controls */}
         <div className="flex flex-1 items-center justify-center">
           {selectedZoom && (
-            <div className="flex items-center gap-2 rounded-[7px] border border-[rgba(216,226,240,0.09)] bg-[#0E1C3D] px-2.5 py-0.5">
-              <ZoomIn className="h-[13px] w-[13px] text-[#B9BFCB]" strokeWidth={1.65} />
-              <div className="w-[120px]">
+            <div className="flex items-center gap-2 rounded-lg border border-[rgba(216,226,240,0.14)] bg-[#0E1C3D] px-3 py-1">
+              <span className="hidden text-[11px] font-medium text-[#B9BFCB] 2xl:inline">
+                {t("timeline.selectedZoom")}
+              </span>
+              <ZoomIn className="h-[13.5px] w-[13.5px] text-[#B9BFCB]" strokeWidth={1.65} />
+              <div className="w-[116px]">
                 <StudioSlider
                   compact
                   label=""
@@ -302,7 +314,7 @@ export function Timeline() {
                 />
               </div>
 
-              <span className="h-3.5 w-px bg-[rgba(216,226,240,0.09)]" />
+              <span className="h-4 w-px bg-[rgba(216,226,240,0.12)]" />
 
               <button
                 type="button"
@@ -312,20 +324,20 @@ export function Timeline() {
                     ? t("timeline.followTooltip")
                     : t("timeline.lockedTooltip")
                 }
-                className={`inline-flex h-[22px] cursor-pointer items-center gap-1 rounded-[5px] px-1.5 text-[10.5px] font-medium transition-colors duration-140 ${
+                className={`inline-flex h-[24px] cursor-pointer items-center gap-1.5 rounded-md px-2 text-[11px] font-medium transition-colors duration-140 ${
                   selectedZoom.follow_cursor
                     ? "bg-[#1B3A73] text-[#D8E2F0]"
-                    : "text-[#B9BFCB] hover:bg-[rgba(216,226,240,0.06)] hover:text-[#D8E2F0]"
+                    : "text-[#B9BFCB] hover:bg-[rgba(216,226,240,0.07)] hover:text-[#D8E2F0]"
                 }`}
               >
                 {selectedZoom.follow_cursor ? (
                   <>
-                    <Navigation className="h-2.5 w-2.5" strokeWidth={1.75} />
-                    <span>{t("timeline.follow")}</span>
+                    <Navigation className="h-3 w-3" strokeWidth={1.75} />
+                    <span>{t("timeline.followCursor")}</span>
                   </>
                 ) : (
                   <>
-                    <Lock className="h-2.5 w-2.5" strokeWidth={1.75} />
+                    <Lock className="h-3 w-3" strokeWidth={1.75} />
                     <span>{t("timeline.locked")}</span>
                   </>
                 )}
@@ -336,9 +348,9 @@ export function Timeline() {
                   type="button"
                   onClick={resetSelectedZoomTarget}
                   title={t("timeline.resetAim")}
-                  className="inline-flex h-[22px] cursor-pointer items-center gap-1 rounded-[5px] px-1.5 text-[10.5px] font-medium text-[#B9BFCB] transition-colors duration-140 hover:bg-[rgba(216,226,240,0.06)] hover:text-[#D8E2F0]"
+                  className="inline-flex h-[24px] cursor-pointer items-center gap-1 rounded-md px-2 text-[11px] font-medium text-[#B9BFCB] transition-colors duration-140 hover:bg-[rgba(216,226,240,0.07)] hover:text-[#D8E2F0]"
                 >
-                  <RotateCcw className="h-2.5 w-2.5" strokeWidth={1.75} />
+                  <RotateCcw className="h-3 w-3" strokeWidth={1.75} />
                   <span>{t("common.reset")}</span>
                 </button>
               )}
@@ -347,18 +359,19 @@ export function Timeline() {
                 type="button"
                 onClick={() => deleteZoomSegment(selectedZoom.id)}
                 title={t("timeline.deleteZoom")}
-                className="inline-flex h-[22px] w-[22px] cursor-pointer items-center justify-center rounded-[5px] text-[#B9BFCB]/70 transition-colors duration-140 hover:bg-[#DC2626]/20 hover:text-[#FCA5A5]"
+                className="inline-flex h-[24px] cursor-pointer items-center gap-1 rounded-md px-2 text-[11px] font-medium text-[#B9BFCB] transition-colors duration-140 hover:bg-[#DC2626]/20 hover:text-[#FCA5A5]"
               >
-                <Trash2 className="h-[13px] w-[13px]" strokeWidth={1.65} />
+                <Trash2 className="h-3.5 w-3.5" strokeWidth={1.65} />
+                <span className="hidden xl:inline">{t("timeline.delete")}</span>
               </button>
             </div>
           )}
         </div>
 
-        {/* Right Timeline Quick Tools */}
-        <div className="flex items-center gap-1">
+        {/* Right Timeline Quick Tools — Always Labeled for First-Time Clarity */}
+        <div className="flex items-center gap-1.5">
           <StudioButton
-            variant={hasSpeedUp ? "sapphire" : "ghost"}
+            variant={hasSpeedUp ? "sapphire" : "surface"}
             size="xs"
             onClick={() => void toggleSpeedUpDeadAir()}
             title={
@@ -367,22 +380,22 @@ export function Timeline() {
                 : t("timeline.speedPausesTooltip")
             }
           >
-            <FastForward className="h-[13px] w-[13px]" strokeWidth={1.65} />
-            <span className="hidden xl:inline">
+            <FastForward className="h-3.5 w-3.5" strokeWidth={1.65} />
+            <span>
               {hasSpeedUp
                 ? t("timeline.speedPausesActive", { sec: savedSeconds.toFixed(1) })
-                : t("timeline.speedPauses")}
+                : t("timeline.speedUpPauses")}
             </span>
           </StudioButton>
 
           <StudioButton
-            variant="ghost"
+            variant="surface"
             size="xs"
             onClick={() => void applyTrimSilence()}
             title={t("timeline.trimSilenceTooltip")}
           >
-            <Scissors className="h-[13px] w-[13px]" strokeWidth={1.65} />
-            <span className="hidden 2xl:inline">{t("timeline.trimSilence")}</span>
+            <Scissors className="h-3.5 w-3.5" strokeWidth={1.65} />
+            <span>{t("timeline.trimSilence")}</span>
           </StudioButton>
 
           <StudioButton
@@ -390,20 +403,35 @@ export function Timeline() {
             size="xs"
             onClick={() => addManualZoomAt(playbackEngine.getCurrentTime())}
           >
-            <Plus className="h-3 w-3" strokeWidth={1.85} />
-            <span>{t("timeline.addZoom")}</span>
+            <Plus className="h-3.5 w-3.5" strokeWidth={2} />
+            <span>{t("timeline.addZoomFull")}</span>
           </StudioButton>
         </div>
       </div>
 
-      {/* Track Area — always LTR so time axis, trim handles, and playhead stay left-to-right */}
-      <div dir="ltr" className="relative flex-1 px-3.5 py-2">
+      {/* Track Area — Explicit Track Labels + Strict LTR Time Axis */}
+      <div dir="ltr" className="relative flex flex-1 gap-3 px-4 py-2.5">
+        {/* Left Track Labels Column */}
+        <div className="flex w-[92px] shrink-0 flex-col justify-end gap-2 pb-0.5">
+          <div className="flex h-9 items-center gap-2 text-[11.5px] font-medium text-[#B9BFCB]">
+            <Film
+              className="h-3.5 w-3.5 shrink-0 text-[rgba(185,191,203,0.65)]"
+              strokeWidth={1.65}
+            />
+            <span className="truncate">{t("timeline.videoTrack")}</span>
+          </div>
+          <div className="flex h-9 items-center gap-2 text-[11.5px] font-medium text-[#B9BFCB]">
+            <ZoomIn className="h-3.5 w-3.5 shrink-0 text-[#D8E2F0]" strokeWidth={1.65} />
+            <span className="truncate">{t("timeline.autoZoomTrack")}</span>
+          </div>
+        </div>
+
         <div
           ref={trackAreaRef}
           onPointerMove={handlePointerMove}
           onPointerUp={handlePointerUp}
           onPointerCancel={handlePointerUp}
-          className="relative flex h-full w-full flex-col gap-1.5"
+          className="relative flex h-full flex-1 flex-col gap-2"
         >
           {/* Time Ruler */}
           <div
@@ -416,26 +444,26 @@ export function Timeline() {
                 style={{ left: pct(t) }}
                 className="pointer-events-none absolute top-0 bottom-0 flex -translate-x-1/2 flex-col items-center justify-between"
               >
-                <span className="font-mono-time text-[9.5px] text-[rgba(185,191,203,0.45)]">
+                <span className="font-mono-time text-[10px] text-[rgba(185,191,203,0.65)]">
                   {t.toFixed(duration <= 5 ? 1 : 0)}s
                 </span>
-                <span className="h-1 w-px bg-[rgba(185,191,203,0.22)]" />
+                <span className="h-1 w-px bg-[rgba(185,191,203,0.28)]" />
               </div>
             ))}
           </div>
 
-          {/* Video Clip Track + Trim Brackets */}
+          {/* Video Clip Track + Unmistakable 10px Trim Brackets */}
           <div
             onPointerDown={(e) => startDrag(e, { kind: "scrub" })}
-            className="relative h-8 w-full overflow-hidden rounded-[6px] border border-[rgba(216,226,240,0.07)] bg-[#0E1C3D]"
+            className="relative h-9 w-full overflow-hidden rounded-md border border-[rgba(216,226,240,0.09)] bg-[#0E1C3D]"
           >
             <div
               style={{ width: pct(trimIn) }}
-              className="pointer-events-none absolute inset-y-0 left-0 bg-[#050B18]/78"
+              className="pointer-events-none absolute inset-y-0 left-0 bg-[#050B18]/80"
             />
             <div
               style={{ left: pct(trimOut), right: 0 }}
-              className="pointer-events-none absolute inset-y-0 bg-[#050B18]/78"
+              className="pointer-events-none absolute inset-y-0 bg-[#050B18]/80"
             />
 
             <div
@@ -443,12 +471,12 @@ export function Timeline() {
                 left: pct(trimIn),
                 width: `${Math.max(0, ((trimOut - trimIn) / duration) * 100)}%`,
               }}
-              className="pointer-events-none absolute inset-y-0 border-y border-[rgba(216,226,240,0.16)] bg-[#14264F]/55"
+              className="pointer-events-none absolute inset-y-0 border-y border-[rgba(216,226,240,0.18)] bg-[#14264F]/65"
             >
-              <div className="flex h-full items-center justify-between px-3 text-[11px] font-medium text-[#B9BFCB]">
-                <span className="truncate">{loaded.project.name}</span>
-                <span className="font-mono-time text-[10px] text-[rgba(185,191,203,0.5)]">
-                  {loaded.events.source_width}×{loaded.events.source_height}
+              <div className="flex h-full items-center justify-between px-3.5 text-[11.5px] font-medium text-[#D8E2F0]">
+                <span dir="auto" className="truncate">{loaded.project.name}</span>
+                <span className="font-mono-time shrink-0 text-[10.5px] text-[#B9BFCB]">
+                  {loaded.events.source_width}×{loaded.events.source_height} · 60fps
                 </span>
               </div>
             </div>
@@ -464,7 +492,7 @@ export function Timeline() {
                 }}
                 className="pointer-events-none absolute inset-y-[2px] flex items-center justify-center rounded-[4px] border border-[rgba(216,226,240,0.24)] bg-[#1B3A73]/55"
               >
-                <span className="font-mono-time rounded-[3px] bg-[#0A1631]/85 px-1 text-[9px] font-medium text-[#D8E2F0]">
+                <span className="font-mono-time rounded-[3px] bg-[#0A1631]/85 px-1 text-[9.5px] font-medium text-[#D8E2F0]">
                   {sp.speed.toFixed(1)}×
                 </span>
               </div>
@@ -474,37 +502,38 @@ export function Timeline() {
               onPointerDown={(e) => startDrag(e, { kind: "trim-in" })}
               style={{ left: pct(trimIn) }}
               title={t("timeline.trimIn")}
-              className="absolute inset-y-0 z-10 flex w-[7px] -translate-x-1/2 cursor-ew-resize items-center justify-center rounded-[3px] bg-[#D8E2F0] transition-colors hover:bg-white"
+              className="absolute inset-y-0 z-10 flex w-2.5 -translate-x-1/2 cursor-ew-resize items-center justify-center rounded-[3px] bg-[#D8E2F0] shadow transition-colors hover:bg-white"
             >
-              <span className="h-3 w-[1.5px] rounded-full bg-[#0A1631]/65" />
+              <span className="h-3.5 w-[2px] rounded-full bg-[#0A1631]/75" />
             </div>
 
             <div
               onPointerDown={(e) => startDrag(e, { kind: "trim-out" })}
               style={{ left: pct(trimOut) }}
               title={t("timeline.trimOut")}
-              className="absolute inset-y-0 z-10 flex w-[7px] -translate-x-1/2 cursor-ew-resize items-center justify-center rounded-[3px] bg-[#D8E2F0] transition-colors hover:bg-white"
+              className="absolute inset-y-0 z-10 flex w-2.5 -translate-x-1/2 cursor-ew-resize items-center justify-center rounded-[3px] bg-[#D8E2F0] shadow transition-colors hover:bg-white"
             >
-              <span className="h-3 w-[1.5px] rounded-full bg-[#0A1631]/65" />
+              <span className="h-3.5 w-[2px] rounded-full bg-[#0A1631]/75" />
             </div>
           </div>
 
-          {/* Zoom Lane */}
+          {/* Auto-Zoom Lane */}
           <div
             onDoubleClick={(e) => {
               const t = clientXToTime(e.clientX);
               addManualZoomAt(t);
             }}
             onClick={() => setSelectedZoomId(null)}
-            className="studio-recessed relative h-8 w-full rounded-[6px]"
+            className="studio-recessed relative flex h-9 w-full items-center rounded-md"
           >
             {loaded.project.zoom_segments.map((seg) => {
               const leftPct = (seg.start_sec / duration) * 100;
               const widthPct = Math.max(
-                2.2,
+                2.5,
                 ((seg.end_sec - seg.start_sec) / duration) * 100
               );
               const isSelected = seg.id === selectedZoomId;
+              const showMode = widthPct >= 11;
 
               return (
                 <div
@@ -529,10 +558,10 @@ export function Timeline() {
                       pointerStartSec: clientXToTime(e.clientX),
                     });
                   }}
-                  className={`group absolute inset-y-[2px] flex cursor-grab items-center justify-center rounded-[5px] px-2 transition-colors duration-140 active:cursor-grabbing ${
+                  className={`group absolute inset-y-[3px] flex cursor-grab items-center justify-center rounded-[5px] px-2 transition-colors duration-140 active:cursor-grabbing ${
                     isSelected
-                      ? "border border-[#D8E2F0]/75 bg-[#1B3A73] text-[#D8E2F0]"
-                      : "border border-[rgba(216,226,240,0.12)] bg-[#1B3A73]/60 text-[#D8E2F0]/85 hover:bg-[#244B91]/75"
+                      ? "border border-[#D8E2F0] bg-[#1B3A73] text-[#D8E2F0] shadow"
+                      : "border border-[rgba(216,226,240,0.18)] bg-[#1B3A73]/65 text-[#D8E2F0]/90 hover:bg-[#244B91]/80"
                   }`}
                 >
                   <div
@@ -544,13 +573,16 @@ export function Timeline() {
                         originEnd: seg.end_sec,
                       });
                     }}
-                    className="absolute inset-y-0 left-0 flex w-2 cursor-ew-resize items-center justify-center rounded-l-[5px] opacity-0 transition-opacity group-hover:opacity-100 hover:bg-[#D8E2F0]/20"
+                    className="absolute inset-y-0 left-0 flex w-2.5 cursor-ew-resize items-center justify-center rounded-l-[5px] opacity-0 transition-opacity group-hover:opacity-100 hover:bg-[#D8E2F0]/25"
                   >
-                    <span className="h-2.5 w-[1.5px] rounded-full bg-[#D8E2F0]/75" />
+                    <span className="h-3 w-[1.5px] rounded-full bg-[#D8E2F0]/80" />
                   </div>
 
-                  <span className="font-mono-time pointer-events-none truncate text-[10.5px] font-medium">
+                  <span className="font-mono-time pointer-events-none truncate text-[11px] font-medium">
                     {seg.zoom.toFixed(1)}×
+                    {showMode
+                      ? ` · ${seg.follow_cursor ? t("timeline.follow") : t("timeline.locked")}`
+                      : ""}
                   </span>
 
                   <div
@@ -562,13 +594,19 @@ export function Timeline() {
                         originStart: seg.start_sec,
                       });
                     }}
-                    className="absolute inset-y-0 right-0 flex w-2 cursor-ew-resize items-center justify-center rounded-r-[5px] opacity-0 transition-opacity group-hover:opacity-100 hover:bg-[#D8E2F0]/20"
+                    className="absolute inset-y-0 right-0 flex w-2.5 cursor-ew-resize items-center justify-center rounded-r-[5px] opacity-0 transition-opacity group-hover:opacity-100 hover:bg-[#D8E2F0]/25"
                   >
-                    <span className="h-2.5 w-[1.5px] rounded-full bg-[#D8E2F0]/75" />
+                    <span className="h-3 w-[1.5px] rounded-full bg-[#D8E2F0]/80" />
                   </div>
                 </div>
               );
             })}
+
+            {showDoubleClickCue && (
+              <span className="pointer-events-none absolute right-3 text-[10.5px] text-[rgba(185,191,203,0.60)]">
+                {t("timeline.doubleClickCue")}
+              </span>
+            )}
           </div>
 
           {/* Crisp 1.5px Soft Sky Playhead Needle */}
@@ -577,10 +615,10 @@ export function Timeline() {
             className="pointer-events-none absolute top-0 bottom-0 left-0 z-20 will-change-transform"
           >
             <svg
-              width="9"
-              height="10"
+              width="10"
+              height="11"
               viewBox="0 0 11 12"
-              className="-translate-x-[4px]"
+              className="-translate-x-[4.5px]"
             >
               <path
                 d="M1 2.5C1 1.12 2.12 0 3.5 0H7.5C8.88 0 10 1.12 10 2.5V6.2C10 7.1 9.55 7.94 8.8 8.44L5.5 11.2L2.2 8.44C1.45 7.94 1 7.1 1 6.2V2.5Z"

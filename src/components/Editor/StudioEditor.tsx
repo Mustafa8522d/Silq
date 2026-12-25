@@ -1,6 +1,6 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { getCurrentWindow } from "@tauri-apps/api/window";
-import { ArrowLeft, Columns2, Download, Wand2 } from "lucide-react";
+import { ArrowLeft, Columns2, Download, Pencil, Wand2 } from "lucide-react";
 import { useI18n } from "../../i18n";
 import { playbackEngine } from "../../store/playbackEngine";
 import { useStudioStore } from "../../store/studioStore";
@@ -13,6 +13,7 @@ import { SegmentedControl } from "../ui/SegmentedControl";
 import { StudioButton } from "../ui/StudioButton";
 import { WindowControls } from "../ui/WindowControls";
 import { PreviewStage } from "./PreviewStage";
+import { ShortcutsModal } from "./ShortcutsModal";
 
 const ASPECT_OPTIONS = [
   { value: "ratio16x9" as AspectRatio, label: "16:9" },
@@ -39,6 +40,7 @@ export function StudioEditor() {
   const regenerateAutoZoom = useStudioStore((s) => s.regenerateAutoZoom);
   const deleteZoomSegment = useStudioStore((s) => s.deleteZoomSegment);
   const setExportModalOpen = useStudioStore((s) => s.setExportModalOpen);
+  const [shortcutsOpen, setShortcutsOpen] = useState(false);
 
   useEffect(() => {
     const isTypingTarget = (el: EventTarget | null) =>
@@ -57,10 +59,24 @@ export function StudioEditor() {
         return;
       }
 
+      if (shortcutsOpen) {
+        if (e.key === "Escape" || e.key === "?") {
+          e.preventDefault();
+          setShortcutsOpen(false);
+        }
+        return;
+      }
+
       if (exportModalOpen) {
         if (e.key === "Escape") {
           setExportModalOpen(false);
         }
+        return;
+      }
+
+      if (e.key === "?") {
+        e.preventDefault();
+        setShortcutsOpen(true);
         return;
       }
 
@@ -128,6 +144,7 @@ export function StudioEditor() {
     loaded,
     selectedZoomId,
     exportModalOpen,
+    shortcutsOpen,
     setCompareRaw,
     toggleDebugOverlay,
     setExportModalOpen,
@@ -159,7 +176,7 @@ export function StudioEditor() {
       <header
         data-tauri-drag-region
         onDoubleClick={handleTopBarDoubleClick}
-        className="flex h-[44px] shrink-0 items-center justify-between gap-3 border-b border-[rgba(216,226,240,0.07)] bg-[#0A1631] ps-2.5 pe-1.5"
+        className="flex h-[44px] shrink-0 items-center justify-between gap-3 border-b border-[rgba(216,226,240,0.09)] bg-[#0A1631] ps-3 pe-2"
       >
         <div className="flex min-w-0 items-center gap-2">
           <StudioButton
@@ -168,24 +185,30 @@ export function StudioEditor() {
             onClick={() => void returnToCapture()}
             title={t("editor.backToCapture")}
           >
-            <ArrowLeft className="h-[14px] w-[14px] rtl:rotate-180" strokeWidth={1.65} />
+            <ArrowLeft className="h-[14px] w-[14px] rtl:rotate-180" strokeWidth={1.7} />
             <span>{t("editor.capture")}</span>
           </StudioButton>
 
-          <span className="h-3.5 w-px bg-[rgba(216,226,240,0.09)]" />
+          <span className="h-4 w-px bg-[rgba(216,226,240,0.10)]" />
 
-          <input
-            type="text"
-            dir="auto"
-            value={loaded.project.name}
-            onChange={(e) =>
-              updateProject((prev) => ({ ...prev, name: e.target.value }))
-            }
-            className="w-44 truncate rounded-[6px] border border-transparent bg-transparent px-2 py-0.5 text-[12.5px] font-medium tracking-[-0.015em] text-[#D8E2F0] outline-none transition-colors duration-140 hover:bg-[#0E1C3D]/70 focus:border-[rgba(216,226,240,0.18)] focus:bg-[#0E1C3D]"
-          />
+          <div className="group relative flex items-center">
+            <input
+              type="text"
+              dir="auto"
+              value={loaded.project.name}
+              onChange={(e) =>
+                updateProject((prev) => ({ ...prev, name: e.target.value }))
+              }
+              className="w-48 truncate rounded-[6px] border border-transparent bg-transparent py-1 ps-2 pe-6 text-[13px] font-semibold tracking-[-0.015em] text-[#D8E2F0] outline-none transition-colors duration-140 hover:border-[rgba(216,226,240,0.12)] hover:bg-[#0E1C3D]/70 focus:border-[rgba(216,226,240,0.22)] focus:bg-[#0E1C3D]"
+            />
+            <Pencil
+              className="pointer-events-none absolute end-2 h-3 w-3 text-[rgba(185,191,203,0.55)] opacity-70 transition-opacity group-hover:opacity-100"
+              strokeWidth={1.7}
+            />
+          </div>
 
           {savingProject && (
-            <span className="font-mono-time text-[10px] text-[rgba(185,191,203,0.45)]">
+            <span className="font-mono-time text-[10.5px] text-[rgba(185,191,203,0.65)]">
               {t("common.saving")}
             </span>
           )}
@@ -201,7 +224,7 @@ export function StudioEditor() {
           data-tauri-drag-region
           className="flex flex-1 items-center justify-center"
         >
-          <div className="w-[212px]">
+          <div className="w-[228px]">
             <SegmentedControl
               size="sm"
               mono
@@ -218,7 +241,7 @@ export function StudioEditor() {
           </div>
         </div>
 
-        {/* Right Actions + Language + Integrated Windows Chrome */}
+        {/* Right Actions + Shortcuts Help + Export + Language + Window Chrome */}
         <div className="flex items-center gap-1.5">
           <StudioButton
             variant={compareRaw ? "sapphire" : "ghost"}
@@ -226,8 +249,9 @@ export function StudioEditor() {
             onClick={() => setCompareRaw(!compareRaw)}
             title={t("editor.compareTooltip")}
           >
-            <Columns2 className="h-[13.5px] w-[13.5px]" strokeWidth={1.65} />
-            <span className="hidden lg:inline">{t("editor.compare")}</span>
+            <Columns2 className="h-[14px] w-[14px]" strokeWidth={1.65} />
+            <span className="hidden xl:inline">{t("editor.compareOriginal")}</span>
+            <span className="hidden lg:inline xl:hidden">{t("editor.compare")}</span>
           </StudioButton>
 
           <StudioButton
@@ -236,8 +260,19 @@ export function StudioEditor() {
             onClick={() => void regenerateAutoZoom()}
             title={t("editor.autoZoomTooltip")}
           >
-            <Wand2 className="h-[13.5px] w-[13.5px]" strokeWidth={1.65} />
-            <span className="hidden lg:inline">{t("editor.autoZoom")}</span>
+            <Wand2 className="h-[14px] w-[14px]" strokeWidth={1.65} />
+            <span className="hidden xl:inline">{t("editor.regenerateAutoZoom")}</span>
+            <span className="hidden lg:inline xl:hidden">{t("editor.autoZoom")}</span>
+          </StudioButton>
+
+          <StudioButton
+            variant={shortcutsOpen ? "sapphire" : "surface"}
+            size="icon"
+            onClick={() => setShortcutsOpen((v) => !v)}
+            title={`${t("editor.shortcuts")} (?)`}
+            aria-label={t("editor.shortcuts")}
+          >
+            <span className="font-mono-time text-[12px] font-semibold">?</span>
           </StudioButton>
 
           <StudioButton
@@ -246,28 +281,31 @@ export function StudioEditor() {
             onClick={() => setExportModalOpen(true)}
             title={t("editor.exportTooltip")}
           >
-            <Download className="h-[13px] w-[13px]" strokeWidth={1.85} />
+            <Download className="h-[13.5px] w-[13.5px]" strokeWidth={1.9} />
             <span>{t("editor.export")}</span>
           </StudioButton>
 
-          <span className="mx-1 h-3.5 w-px bg-[rgba(216,226,240,0.09)]" />
+          <span className="mx-1 h-4 w-px bg-[rgba(216,226,240,0.10)]" />
 
           <LanguageSwitcher />
           <WindowControls />
         </div>
       </header>
 
-      {/* Main Middle Row: Maximum Canvas Dominance Stage + Tight 268px Right Inspector */}
+      {/* Main Middle Row: Preview Stage + Right Inspector */}
       <div className="flex min-h-0 flex-1 overflow-hidden">
         <PreviewStage />
         <Inspector />
       </div>
 
-      {/* Architectural Bottom Timeline Dock (152px) */}
+      {/* Bottom Timeline Dock */}
       <Timeline />
 
-      {/* Export Modal */}
+      {/* Export & Shortcuts Modals */}
       {exportModalOpen && <ExportModal />}
+      {shortcutsOpen && (
+        <ShortcutsModal onClose={() => setShortcutsOpen(false)} />
+      )}
     </div>
   );
 }

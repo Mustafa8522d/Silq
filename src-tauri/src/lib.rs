@@ -32,8 +32,8 @@ use project::schema::{
     ZoomSegment,
 };
 use project::storage::{
-    list_recent_projects as scan_recent_projects, suggest_export_path, LoadedProject,
-    ProjectBundle, RecentProjectSummary,
+    default_projects_root, list_recent_projects as scan_recent_projects, suggest_export_path,
+    LoadedProject, ProjectBundle, RecentProjectSummary,
 };
 
 pub const EXPORT_PROGRESS_EVENT: &str = "silq://export-progress";
@@ -321,6 +321,30 @@ async fn pick_click_sfx_file() -> Result<Option<String>, String> {
         .map_err(|e| format!("File picker task failed: {e}"))?
 }
 
+#[tauri::command]
+async fn pick_export_folder() -> Result<Option<String>, String> {
+    tauri::async_runtime::spawn_blocking(pick_folder_native)
+        .await
+        .map_err(|e| format!("Folder picker task failed: {e}"))?
+}
+
+#[tauri::command]
+fn open_recordings_folder() -> Result<(), String> {
+    let dir = default_projects_root();
+    let _ = std::fs::create_dir_all(&dir);
+    #[cfg(windows)]
+    {
+        use std::os::windows::process::CommandExt;
+        const CREATE_NO_WINDOW: u32 = 0x0800_0000;
+        std::process::Command::new("explorer.exe")
+            .arg(&dir)
+            .creation_flags(CREATE_NO_WINDOW)
+            .spawn()
+            .map_err(|e| format!("Failed opening recordings folder: {e}"))?;
+    }
+    Ok(())
+}
+
 #[cfg(windows)]
 fn pick_wav_file_native() -> Result<Option<String>, String> {
     use windows::core::{PCWSTR, PWSTR};
@@ -388,8 +412,70 @@ fn pick_wav_file_native() -> Result<Option<String>, String> {
     res
 }
 
+#[cfg(windows)]
+fn pick_folder_native() -> Result<Option<String>, String> {
+    use windows::core::{PCWSTR, PWSTR};
+    use windows::Win32::Foundation::ERROR_CANCELLED;
+    use windows::Win32::System::Com::{
+        CoCreateInstance, CoInitializeEx, CoTaskMemFree, CoUninitialize, CLSCTX_ALL,
+        COINIT_APARTMENTTHREADED, COINIT_DISABLE_OLE1DDE,
+    };
+    use windows::Win32::UI::Shell::{
+        FileOpenDialog, IFileOpenDialog, FOS_FORCEFILESYSTEM, FOS_PICKFOLDERS, SIGDN_FILESYSPATH,
+    };
+
+    let com_ok = unsafe {
+        CoInitializeEx(None, COINIT_APARTMENTTHREADED | COINIT_DISABLE_OLE1DDE).is_ok()
+    };
+
+    let res = (|| -> Result<Option<String>, String> {
+        let dialog: IFileOpenDialog =
+            unsafe { CoCreateInstance(&FileOpenDialog, None, CLSCTX_ALL) }
+                .map_err(|e| format!("Failed creating FolderDialog: {e}"))?;
+
+        unsafe {
+            let title: Vec<u16> = "Choose Export Folder\0".encode_utf16().collect();
+            let _ = dialog.SetTitle(PCWSTR(title.as_ptr()));
+            let opts = dialog.GetOptions().unwrap_or_default();
+            let _ = dialog.SetOptions(opts | FOS_PICKFOLDERS | FOS_FORCEFILESYSTEM);
+
+            if let Err(err) = dialog.Show(None) {
+                if err.code() == ERROR_CANCELLED.to_hresult() {
+                    return Ok(None);
+                }
+                return Err(format!("Folder dialog failed: {err}"));
+            }
+
+            let item = dialog
+                .GetResult()
+                .map_err(|e| format!("Failed reading selected folder: {e}"))?;
+            let pwstr: PWSTR = item
+                .GetDisplayName(SIGDN_FILESYSPATH)
+                .map_err(|e| format!("Failed reading folder path: {e}"))?;
+            let path_str = pwstr
+                .to_string()
+                .map_err(|e| format!("Invalid UTF-16 folder path: {e}"))?;
+            CoTaskMemFree(Some(pwstr.0.cast()));
+            Ok(Some(path_str))
+        }
+    })();
+
+    if com_ok {
+        unsafe {
+            CoUninitialize();
+        }
+    }
+
+    res
+}
+
 #[cfg(not(windows))]
 fn pick_wav_file_native() -> Result<Option<String>, String> {
+    Ok(None)
+}
+
+#[cfg(not(windows))]
+fn pick_folder_native() -> Result<Option<String>, String> {
     Ok(None)
 }
 
@@ -445,7 +531,9 @@ pub fn run() {
             default_export_path,
             read_click_sfx_bytes,
             read_zoom_sfx_bytes,
-            pick_click_sfx_file
+            pick_click_sfx_file,
+            pick_export_folder,
+            open_recordings_folder
         ])
         .build(tauri::generate_context!())
         .expect("error while building Silq");
