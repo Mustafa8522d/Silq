@@ -25,13 +25,13 @@
 
 <p>
   <a href="https://github.com/Mustafa8522d/Silq/releases/latest/download/Silq-Setup-x64.exe">
-    <img src="docs/media/download-windows.svg" alt="Download for Windows (4.3 MB installer)" height="46" />
+    <img src="docs/media/download-windows.svg" alt="Download for Windows (4.2 MB installer)" height="46" />
   </a>
 </p>
 
 <p>
-  Free &amp; open source (MIT) &middot; Native Windows 10/11 x64 &middot; 4.3 MB installer<br />
-  <a href="https://github.com/Mustafa8522d/Silq/releases/latest/download/Silq-Portable-x64.zip">Portable ZIP (5.9 MB)</a>
+  Free &amp; open source (MIT) &middot; Native Windows 10/11 x64 &middot; 4.2 MB installer<br />
+  <a href="https://github.com/Mustafa8522d/Silq/releases/latest/download/Silq-Portable-x64.zip">Portable ZIP (5.8 MB)</a>
   &middot;
   <a href="https://github.com/Mustafa8522d/Silq/releases/latest">Release notes and checksums</a>
   &middot;
@@ -71,7 +71,7 @@ Recorded on Windows and exported directly with Silq's GitHub GIF preset (5.9 MB,
 
 | Area | Details |
 | :--- | :--- |
-| **Binary size** | `16.0 MB` standalone `silq.exe` (Rust + Tauri v2, thin LTO, stripped); `5.9 MB` portable ZIP, `4.3 MB` NSIS `.exe`, `6.0 MB` `.msi`. |
+| **Binary size** | `16.1 MB` standalone `silq.exe` (Rust + Tauri v2, thin LTO, stripped); `5.8 MB` portable ZIP, `4.2 MB` NSIS `.exe`, `5.9 MB` `.msi`. |
 | **Rendering** | Unified `wgpu` WGSL (`composite.wgsl`) offline exporter and WebGL2 (`composite.frag.glsl`) 60fps preview sharing one 256-byte uniform layout, with automatic NVENC / AMF / QSV detection. |
 | **Motion** | 240 Hz analytical closed-form springs, 200 ms look-ahead auto-zoom, 1-Euro + Catmull-Rom vector cursor, and 11-tap directional + radial velocity motion blur gated below `0.75 px` so static text stays sharp. |
 | **Audio** | 48 kHz Rust PCM click Foley (`Tactile`, `Sharp`, `Deep`, or custom WAV), optional zoom whoosh, and WASAPI system + microphone recording sync. |
@@ -82,14 +82,14 @@ Recorded on Windows and exported directly with Silq's GitHub GIF preset (5.9 MB,
 
 Requires **Windows 10 (2004+) or Windows 11 (x64)**.
 
-### Direct downloads (v0.1.1)
+### Direct downloads (v0.1.2)
 
 | Package | Size | Direct download |
 | :--- | :--- | :--- |
-| **Windows Installer (NSIS `.exe`)** | `4.3 MB` | [`Silq_0.1.1_x64-setup.exe`](https://github.com/Mustafa8522d/Silq/releases/download/v0.1.1/Silq_0.1.1_x64-setup.exe) |
-| **Portable ZIP (no install)** | `5.9 MB` | [`silq-v0.1.1-windows-x64-portable.zip`](https://github.com/Mustafa8522d/Silq/releases/download/v0.1.1/silq-v0.1.1-windows-x64-portable.zip) |
-| **Windows Installer (`.msi`)** | `6.0 MB` | [`Silq_0.1.1_x64_en-US.msi`](https://github.com/Mustafa8522d/Silq/releases/download/v0.1.1/Silq_0.1.1_x64_en-US.msi) |
-| **SHA-256 Checksums** | `463 B` | [`SHA256SUMS.txt`](https://github.com/Mustafa8522d/Silq/releases/download/v0.1.1/SHA256SUMS.txt) |
+| **Windows Installer (NSIS `.exe`)** | `4.2 MB` | [`Silq_0.1.2_x64-setup.exe`](https://github.com/Mustafa8522d/Silq/releases/download/v0.1.2/Silq_0.1.2_x64-setup.exe) |
+| **Portable ZIP (no install)** | `5.8 MB` | [`silq-v0.1.2-windows-x64-portable.zip`](https://github.com/Mustafa8522d/Silq/releases/download/v0.1.2/silq-v0.1.2-windows-x64-portable.zip) |
+| **Windows Installer (`.msi`)** | `5.9 MB` | [`Silq_0.1.2_x64_en-US.msi`](https://github.com/Mustafa8522d/Silq/releases/download/v0.1.2/Silq_0.1.2_x64_en-US.msi) |
+| **SHA-256 Checksums** | `463 B` | [`SHA256SUMS.txt`](https://github.com/Mustafa8522d/Silq/releases/download/v0.1.2/SHA256SUMS.txt) |
 
 **First launch:**
 1. Run the installer (or unzip the portable archive and launch `silq.exe`).
